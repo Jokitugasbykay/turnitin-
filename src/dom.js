@@ -24,15 +24,6 @@ function toast(text) {
 	notice.textContent = text;
 	if (text) timer = setTimeout(() => toast(""), 2800);
 }
-function themeLabel() {
-	const isLight = document.documentElement.dataset.theme === "light";
-	const label = isLight ? "Tema gelap" : "Tema terang";
-	for (const el of document.querySelectorAll("[data-theme-switch]")) {
-		if (el.classList.contains("icon")) el.setAttribute("aria-label", label);
-		const txt = el.querySelector(".themeText");
-		if (txt) txt.textContent = label;
-	}
-}
 function render(command, index = 0, value = "") {
 	const old = document.activeElement,
 		wasOpen = $("#modal");
@@ -75,7 +66,6 @@ function render(command, index = 0, value = "") {
 		if (key.startsWith("blob:")) img.src = key;
 		else if (bundle[key]) img.src = bundle[key];
 	}
-	themeLabel();
 	const modal = $("#modal");
 	if (modal) {
 		modal.addEventListener("cancel", (e) => {
@@ -102,16 +92,6 @@ function render(command, index = 0, value = "") {
 			node?.setSelectionRange(saved, saved);
 		window.scrollTo(0, y);
 	}
-}
-function menu(open) {
-	$("#nav")?.classList.toggle("open", open);
-	const trigger = $("[data-menu]");
-	if (trigger) {
-		trigger.setAttribute("aria-expanded", String(open));
-		trigger.setAttribute("aria-label", open ? "Tutup menu" : "Menu");
-	}
-	document.body.classList.toggle("nav-open", open);
-	if (open) $("#nav a")?.focus();
 }
 async function choose(i, files) {
 	if (
@@ -168,28 +148,11 @@ async function choose(i, files) {
 }
 document.addEventListener("click", async (e) => {
 	const b = e.target.closest("button");
-	if (!b) {
-		if (
-			e.target.closest("[data-nav-close]") ||
-			e.target.closest("a") ||
-			($("#nav.open") && !e.target.closest("header"))
-		)
-			menu(false);
-		return;
-	}
+	if (!b) return;
 	const d = b.dataset;
 	if ("dismiss" in d) return preview.close();
 	if ("skip" in d) return $("#konten").focus();
-	if ("themeSwitch" in d) {
-		const host = document.documentElement;
-		host.dataset.theme = host.dataset.theme === "light" ? "dark" : "light";
-		themeLabel();
-		return;
-	}
-	if ("menu" in d) {
-		menu(!$("#nav").classList.contains("open"));
-		return;
-	}
+	if ("top" in d) return window.scrollTo({ top: 0, behavior: "smooth" });
 	if ("pick" in d) {
 		$('[data-input="' + d.pick + '"]').click();
 		return;
@@ -247,12 +210,6 @@ for (const key of ["dragover", "dragleave", "drop"])
 		if (key === "drop")
 			choose(Number(slot.dataset.slot), Array.from(e.dataTransfer.files));
 	});
-document.addEventListener("keydown", (e) => {
-	if (e.key === "Escape" && $("#nav.open") && !$("dialog[open]")) {
-		menu(false);
-		$("[data-menu]").focus();
-	}
-});
 function navigate() {
 	render("route", 0, location.hash.slice(1, 128));
 }

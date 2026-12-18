@@ -62,7 +62,6 @@ fn main() -> io::Result<()> {
         "jakarta.woff2",
         "fraunces.woff2",
         "dark.webp",
-        "light.webp",
         "g.svg",
     ] {
         style = style.replace(&format!("../assets/{file}"), &url(file)?);

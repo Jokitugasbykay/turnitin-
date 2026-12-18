@@ -319,51 +319,34 @@ pub fn render(app: &App) -> String {
     } else {
         ("login", "Masuk")
     };
-    let mut nav = String::new();
-    for (hash, text, sym) in [
-        ("beranda", "Beranda", "Snowflake"),
-        ("cara", "Cara Ikut", "Share2"),
-        ("syarat", "Syarat", "ShieldCheck"),
-        ("faq", "FAQ", "Search"),
+    let mut foot_nav = String::new();
+    for (hash, text) in [
+        ("beranda", "Beranda"),
+        ("cara", "Cara Ikut"),
+        ("syarat", "Syarat"),
+        ("faq", "FAQ"),
     ] {
-        let active = app.page == hash;
         write!(
-            nav,
-            "<a href='#{hash}' {}><span class='navIcon' aria-hidden='true'>{}</span><span class='navLabel'>{text}</span><span class='navEnd' aria-hidden='true'>{}</span></a>",
-            if active {
+            foot_nav,
+            "<a href='#{hash}' {}>{text}</a>",
+            if app.page == hash {
                 "aria-current='page'"
             } else {
                 ""
-            },
-            icon(sym),
-            if active {
-                "<span class='navDot'></span>".to_string()
-            } else {
-                icon("ChevronDown")
             }
         )
         .unwrap();
     }
-    let drawer_cta_label = if app.s.signed_in {
+    let dash_label = if app.s.signed_in {
         "Buka Dasbor"
     } else {
-        "Coba Klaim Gratis"
+        "Masuk Demo"
     };
-    let drawer_auth_icon = if app.s.signed_in {
-        icon("UserRound")
-    } else {
-        "<span class='google' aria-hidden='true'></span>".into()
-    };
-    let drawer_footer = format!(
-        "<div class='navFooter'><button class='btn full' data-cmd='login'>{drawer_cta_label} {}</button><div class='navActions'><button class='btn line' data-cmd='{action}'>{drawer_auth_icon}<span>{label}</span></button><button class='btn line navTheme' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span><span class='themeText'>Tema terang</span></button></div></div>",
-        icon("ArrowRight"),
-        icon("Sun"),
-        icon("Moon")
-    );
     let content = match app.page.as_str() {
         "admin" => queue(app),
         "dasbor" => dashboard(&app.s),
         _ => home(app.s.signed_in),
     };
-    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<nav id='nav' aria-label='Navigasi utama'>{nav}{drawer_footer}</nav><div class='account'><button class='icon theme' aria-label='Tema terang' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span></button><button class='enter' data-cmd='{action}'><span class='enterIcon'>{}</span><span>{label}</span></button><button class='hamburger icon' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'><span class='iconMenu'>{}</span><span class='iconClose'>{}</span></button></div></div></header><div class='navBackdrop' data-nav-close aria-hidden='true'></div><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'>{logo}<span>© 2026 JOKI.IN · Simulasi lokal</span><a href='#admin'>Admin demo {}</a><button class='tools' data-cmd='demo'>{}Mode demo</button></div></footer>{}",icon("Sun"),icon("Moon"),if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("Menu"),icon("X"),icon("ArrowRight"),icon("Settings2"),modal(app))
+    let up = "<svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5'/><path d='m5 12 7-7 7 7'/></svg>";
+    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<div class='account'><button class='enter' data-cmd='{action}'><span class='enterIcon'>{}</span><span>{label}</span></button></div></div></header><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'><div class='footGrid'><div class='footBrand'>{logo}<p>Cek Turnitin Gratis untuk mahasiswa dari JOKI.IN.</p></div><nav class='footCol' aria-label='Navigasi'><h3>Navigasi</h3>{foot_nav}</nav><div class='footCol'><h3>Dasbor</h3><button class='footLink' data-cmd='login'>{dash_label}</button><a href='#admin'>Admin demo {}</a><button class='footLink' data-cmd='demo'>Mode demo</button></div></div><div class='footBottom'><span class='footNote'>Simulasi lokal · Tanpa unggahan server</span><div class='footMeta'><span>JOKI.IN © 2026</span><button class='backTop' data-top aria-label='Kembali ke atas'>{up}</button></div></div></div></footer>{}",if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("ArrowRight"),modal(app))
 }

@@ -52,27 +52,6 @@
 		transparent 58%
 	);
 }
-:root[data-theme="light"] {
-	color-scheme: light;
-	--background: #f8fcfa;
-	--surface: #fff;
-	--raised: #edf6f1;
-	--ink: #112820;
-	--muted: #495e54;
-	--edge: #c6dad0;
-	--edge-soft: #0a39261f;
-	--mint: #08734d;
-	--accent: #08744e;
-	--primary: #087651;
-	--accent-ink: #fff;
-	--gold: #895c18;
-	--forest: #c7f3df;
-	--wash: #0c875014;
-	--warning: #874f06;
-	--red: #a52f35;
-	--brand: url("../assets/light.webp");
-	--focus: #0767a0;
-}
 :root {
 	--reward-glint: #176451;
 	--reward-bg: #0a2821;
