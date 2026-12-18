@@ -44,7 +44,7 @@
 	--focus: #58bafa;
 	--display: Jakarta, Arial, sans-serif;
 	--serif: Fraunces, Georgia, serif;
-	--nav: 78px;
+	--nav: 80px;
 	--rad: 20px;
 	--gap: 22px;
 	--max: 1440px;
@@ -95,6 +95,7 @@ html {
 	background: var(--background);
 	scroll-padding-top: calc(var(--nav) + 12px);
 	scroll-behavior: smooth;
+	scrollbar-gutter: stable;
 	overflow-x: clip;
 }
 body {
@@ -377,14 +378,15 @@ header {
 	-webkit-backdrop-filter: blur(12px);
 }
 .bar {
-	height: var(--nav);
+	min-height: var(--nav);
+	padding-block: 10px;
 }
 .brandmark {
 	display: block;
-	background: var(--brand) center / contain no-repeat;
-	width: 140px;
-	height: 52px;
-	margin-left: -9px;
+	background: var(--brand) left center / contain no-repeat;
+	width: 158px;
+	height: 58px;
+	margin-left: 0;
 }
 nav {
 	display: flex;
