@@ -20,13 +20,42 @@ fn sparkle(size: u32) -> String {
 }
 fn snow() -> String {
     let mut h = String::from("<div class='winter' aria-hidden='true'>");
-    for i in 0..124u32 {
-        let x = (i * 7134 + i * i * 140) % 10000;
-        let y = (i * 3980 + i * i * 88) % 10000;
-        let s = 1 + i % 3;
-        write!(h,"<i style='left:{}%;top:{}%;width:{s}px;height:{s}px;animation-delay:-{}s;opacity:.{}'></i>",x as f32/100.,y as f32/100.,i as f32*0.36,2+i%5).unwrap();
+    for i in 0..92u32 {
+        let x = (i * 713 + i * i * 37) % 10000;
+        let size = match i % 10 {
+            0..=4 => 2,
+            5..=7 => 3,
+            8 => 4,
+            _ => 5,
+        };
+        let dur = 7.0 + (i % 9) as f32 * 1.15;
+        let delay = -((i as f32 * 0.73) % dur);
+        let sway = if i % 2 == 0 {
+            16 + (i % 24) as i32
+        } else {
+            -(16 + (i % 24) as i32)
+        };
+        let op = match size {
+            2 => 38 + (i % 25),
+            3 => 52 + (i % 28),
+            4 => 64 + (i % 24),
+            _ => 50 + (i % 24),
+        };
+        let kind = if i % 13 == 0 {
+            " gold"
+        } else if size >= 5 {
+            " soft"
+        } else {
+            ""
+        };
+        write!(
+            h,
+            "<i class='flake{kind}' style='left:{:.2}%;width:{size}px;height:{size}px;--dur:{dur:.2}s;--delay:{delay:.2}s;--sway:{sway}px;opacity:.{op}'></i>",
+            x as f32 / 100.
+        )
+        .unwrap();
     }
-    for (x, y, s) in [
+    for (i, (x, y, s)) in [
         (4, 62, 11),
         (42, 16, 13),
         (48, 54, 22),
@@ -36,8 +65,17 @@ fn snow() -> String {
         (55, 27, 10),
         (90, 81, 9),
         (23, 6, 8),
-    ] {
-        write!(h, "<b style='left:{x}%;top:{y}%'>{}</b>", sparkle(s)).unwrap();
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        write!(
+            h,
+            "<b style='left:{x}%;top:{y}%;animation-delay:-{}s'>{}</b>",
+            i as f32 * 0.65,
+            sparkle(s)
+        )
+        .unwrap();
     }
     h + "</div>"
 }
