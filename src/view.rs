@@ -151,11 +151,11 @@ fn home(logged: bool) -> String {
         )
         .unwrap();
     }
-    html.push_str("</div></div></section><section class='wrap section split faq' id='faq'><div><div class='kicker'>FAQ</div><h2>Pertanyaan <em>umum</em></h2></div><div>");
+    html.push_str("</div></div></section><section class='wrap section faq' id='faq'><div class='faqHead'><div class='kicker'>FAQ</div><h2>Pertanyaan <em>umum</em></h2><p>Temukan jawaban cepat seputar syarat, bukti, dan alur klaim gratis di JOKI.IN.</p></div><div class='faqGrid'>");
     for (q, a) in FAQ {
         write!(
             html,
-            "<details><summary>{q}{}</summary><p>{a}</p></details>",
+            "<details class='faqItem'><summary><span class='faqIcon' aria-hidden='true'>{}</span><span class='faqQ'>{q}</span></summary><div class='faqAns'><p>{a}</p></div></details>",
             icon("ChevronDown")
         )
         .unwrap();

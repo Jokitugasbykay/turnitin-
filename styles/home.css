@@ -274,34 +274,140 @@
 .rule svg {
 	color: var(--mint);
 }
-.faq {
+.faqHead {
+	text-align: center;
+	max-width: 560px;
+	margin: 0 auto 42px;
+}
+.faqHead .kicker {
+	justify-content: center;
+}
+.faqHead p {
+	font-size: 16px;
+	line-height: 1.65;
+	color: var(--muted);
+}
+.faqGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
 	align-items: start;
 }
-details {
-	border-bottom: var(--line);
+.faqItem {
+	background: var(--surface);
+	border: var(--line);
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+	transition:
+		transform .38s cubic-bezier(.34, 1.56, .64, 1),
+		border-color .24s ease,
+		background .24s ease,
+		box-shadow .28s ease;
 }
-summary {
+.faqItem:hover {
+	border-color: color-mix(in srgb, var(--primary) 42%, var(--edge));
+	transform: translateY(-2px);
+}
+.faqItem:active {
+	transform: scale(0.985);
+}
+.faqItem[open] {
+	border-color: color-mix(in srgb, var(--primary) 60%, var(--edge));
+	background: linear-gradient(155deg, var(--wash), transparent 48%), var(--surface);
+	box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+	animation: faqSpringCard .48s cubic-bezier(.34, 1.56, .64, 1);
+}
+.faqItem summary {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 18px;
+	justify-content: flex-start;
+	gap: 14px;
 	list-style: none;
-	font-size: 17px;
+	font-size: 16px;
 	font-weight: 650;
-	padding: 21px 0;
+	line-height: 1.4;
+	padding: 18px 20px;
+	color: var(--ink);
+	min-height: 72px;
 }
-summary::-webkit-details-marker {
+.faqItem summary::-webkit-details-marker {
 	display: none;
 }
-details[open] svg {
-	transform: rotate(180deg);
-}
-summary:hover,
-summary svg {
+.faqItem summary:hover .faqQ {
 	color: var(--mint);
 }
-details p {
-	padding-bottom: 22px;
+.faqIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: var(--background);
+	border: 1px solid var(--edge);
+	color: var(--ink);
+	flex-shrink: 0;
+	transition:
+		transform .46s cubic-bezier(.34, 1.56, .64, 1),
+		background .25s ease,
+		border-color .25s ease,
+		color .25s ease;
+}
+.faqIcon svg {
+	width: 17px;
+	height: 17px;
+	transition: transform .46s cubic-bezier(.34, 1.56, .64, 1);
+}
+.faqItem[open] .faqIcon {
+	background: var(--primary);
+	border-color: var(--primary);
+	color: var(--green-ink);
+	transform: scale(1.06);
+}
+.faqItem[open] .faqIcon svg {
+	transform: rotate(180deg);
+}
+.faqQ {
+	flex: 1;
+	transition: color .2s ease;
+}
+.faqAns {
+	padding: 0 20px 20px 70px;
+	transform-origin: top center;
+}
+.faqItem[open] .faqAns {
+	animation: faqSpringBody .46s cubic-bezier(.34, 1.56, .64, 1);
+}
+.faqAns p {
+	font-size: 14.5px;
+	line-height: 1.7;
+	color: var(--muted);
+}
+@keyframes faqSpringCard {
+	0% {
+		transform: scale(0.98);
+	}
+	52% {
+		transform: scale(1.016);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+@keyframes faqSpringBody {
+	0% {
+		opacity: 0;
+		transform: translateY(-10px) scaleY(0.92);
+	}
+	60% {
+		opacity: 1;
+		transform: translateY(2px) scaleY(1.015);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scaleY(1);
+	}
 }
 .final {
 	text-align: center;
@@ -458,13 +564,27 @@ details p {
 		align-items: flex-start;
 		line-height: 1.5;
 	}
-	summary {
-		font-size: 16px;
-		min-height: 52px;
-		padding: 16px 0;
+	.faqHead {
+		margin-bottom: 26px;
 	}
-	.faq h2 {
-		margin-bottom: 0;
+	.faqHead p {
+		font-size: 14.5px;
+	}
+	.faqGrid {
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+	.faqItem summary {
+		font-size: 15px;
+		min-height: 64px;
+		padding: 14px 16px;
+		gap: 12px;
+	}
+	.faqAns {
+		padding: 0 16px 16px 64px;
+	}
+	.faqAns p {
+		font-size: 14px;
 	}
 }
 @media (max-width: 390px) {
