@@ -25,12 +25,13 @@ function toast(text) {
 	if (text) timer = setTimeout(() => toast(""), 2800);
 }
 function themeLabel() {
-	$("[data-theme-switch]").setAttribute(
-		"aria-label",
-		document.documentElement.dataset.theme === "light"
-			? "Tema gelap"
-			: "Tema terang",
-	);
+	const isLight = document.documentElement.dataset.theme === "light";
+	const label = isLight ? "Tema gelap" : "Tema terang";
+	for (const el of document.querySelectorAll("[data-theme-switch]")) {
+		if (el.classList.contains("icon")) el.setAttribute("aria-label", label);
+		const txt = el.querySelector(".themeText");
+		if (txt) txt.textContent = label;
+	}
 }
 function render(command, index = 0, value = "") {
 	const old = document.activeElement,
@@ -103,9 +104,14 @@ function render(command, index = 0, value = "") {
 	}
 }
 function menu(open) {
-	$("#nav").classList.toggle("open", open);
-	$("[data-menu]").setAttribute("aria-expanded", String(open));
-	if (open) $("#nav a").focus();
+	$("#nav")?.classList.toggle("open", open);
+	const trigger = $("[data-menu]");
+	if (trigger) {
+		trigger.setAttribute("aria-expanded", String(open));
+		trigger.setAttribute("aria-label", open ? "Tutup menu" : "Menu");
+	}
+	document.body.classList.toggle("nav-open", open);
+	if (open) $("#nav a")?.focus();
 }
 async function choose(i, files) {
 	if (
@@ -163,7 +169,11 @@ async function choose(i, files) {
 document.addEventListener("click", async (e) => {
 	const b = e.target.closest("button");
 	if (!b) {
-		if (e.target.closest("a") || ($("#nav.open") && !e.target.closest("header")))
+		if (
+			e.target.closest("[data-nav-close]") ||
+			e.target.closest("a") ||
+			($("#nav.open") && !e.target.closest("header"))
+		)
 			menu(false);
 		return;
 	}

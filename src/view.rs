@@ -123,7 +123,6 @@ fn home(logged: bool) -> String {
     let mut html = format!(
         r##"<section class="hero">{}{}<div class="wrap heroGrid">
     <div class="intro">
-    <div class="kicker edition">{} Christmas Special 2026</div>
     <h1>Cek Turnitin<br><em>Gratis<span class="stars" aria-hidden="true">{}{}{}</span>
     <svg class="swoop" aria-hidden="true" viewBox="0 0 300 22" fill="currentColor"><path d="M2 19Q112 -5 292 6C300 6 299 9 290 9Q161 3 11 21Z"/><path d="M141 13Q212 7 268 13L256 14Q209 11 141 15Z"/></svg></em></h1>
     <p>Hadiah Natal untuk mahasiswa dari JOKI.IN. Bagikan tautan ke <strong>3 grup</strong> untuk mengajukan klaim gratis.</p>
@@ -134,7 +133,6 @@ fn home(logged: bool) -> String {
     <section class="steps wrap section" id="cara"><div class="orn">{}</div><div class="kicker">Cara ikut</div><h2>Tiga langkah menuju <em>hadiahmu</em></h2><div class="stepgrid">"##,
         snow(),
         pendants(),
-        icon("Snowflake"),
         sparkle(36),
         sparkle(16),
         sparkle(11),
@@ -322,27 +320,50 @@ pub fn render(app: &App) -> String {
         ("login", "Masuk")
     };
     let mut nav = String::new();
-    for (hash, text) in [
-        ("beranda", "Beranda"),
-        ("cara", "Cara Ikut"),
-        ("syarat", "Syarat"),
-        ("faq", "FAQ"),
+    for (hash, text, sym) in [
+        ("beranda", "Beranda", "Snowflake"),
+        ("cara", "Cara Ikut", "Share2"),
+        ("syarat", "Syarat", "ShieldCheck"),
+        ("faq", "FAQ", "Search"),
     ] {
+        let active = app.page == hash;
         write!(
             nav,
-            "<a href='#{hash}' {}>{text}</a>",
-            if app.page == hash {
+            "<a href='#{hash}' {}><span class='navIcon' aria-hidden='true'>{}</span><span class='navLabel'>{text}</span><span class='navEnd' aria-hidden='true'>{}</span></a>",
+            if active {
                 "aria-current='page'"
             } else {
                 ""
+            },
+            icon(sym),
+            if active {
+                "<span class='navDot'></span>".to_string()
+            } else {
+                icon("ChevronDown")
             }
         )
         .unwrap();
     }
+    let drawer_cta_label = if app.s.signed_in {
+        "Buka Dasbor"
+    } else {
+        "Coba Klaim Gratis"
+    };
+    let drawer_auth_icon = if app.s.signed_in {
+        icon("UserRound")
+    } else {
+        "<span class='google' aria-hidden='true'></span>".into()
+    };
+    let drawer_footer = format!(
+        "<div class='navFooter'><button class='btn full' data-cmd='login'>{drawer_cta_label} {}</button><div class='navActions'><button class='btn line' data-cmd='{action}'>{drawer_auth_icon}<span>{label}</span></button><button class='btn line navTheme' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span><span class='themeText'>Tema terang</span></button></div></div>",
+        icon("ArrowRight"),
+        icon("Sun"),
+        icon("Moon")
+    );
     let content = match app.page.as_str() {
         "admin" => queue(app),
         "dasbor" => dashboard(&app.s),
         _ => home(app.s.signed_in),
     };
-    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<nav id='nav' aria-label='Navigasi utama'>{nav}</nav><div class='account'><button class='icon theme' aria-label='Tema terang' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span></button><button class='enter' data-cmd='{action}'>{}{label}</button><button class='hamburger icon' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'>{}</button></div></div></header><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'>{logo}<span>© 2026 JOKI.IN · Simulasi lokal</span><a href='#admin'>Admin demo {}</a><button class='tools' data-cmd='demo'>{}Mode demo</button></div></footer>{}",icon("Sun"),icon("Moon"),if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("Menu"),icon("ArrowRight"),icon("Settings2"),modal(app))
+    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<nav id='nav' aria-label='Navigasi utama'>{nav}{drawer_footer}</nav><div class='account'><button class='icon theme' aria-label='Tema terang' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span></button><button class='enter' data-cmd='{action}'><span class='enterIcon'>{}</span><span>{label}</span></button><button class='hamburger icon' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'><span class='iconMenu'>{}</span><span class='iconClose'>{}</span></button></div></div></header><div class='navBackdrop' data-nav-close aria-hidden='true'></div><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'>{logo}<span>© 2026 JOKI.IN · Simulasi lokal</span><a href='#admin'>Admin demo {}</a><button class='tools' data-cmd='demo'>{}Mode demo</button></div></footer>{}",icon("Sun"),icon("Moon"),if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("Menu"),icon("X"),icon("ArrowRight"),icon("Settings2"),modal(app))
 }
