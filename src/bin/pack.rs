@@ -92,7 +92,28 @@ fn main() -> io::Result<()> {
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0d0f">
 <title>JOKI.IN • Christmas Special 2026</title>
 <link rel="icon" href="data:,"><style>{style}</style></head>
-<body>{sprite}<div id="root"><p class="wrap section" role="status">Memuat kampanye JOKI.IN…</p><noscript>Aktifkan JavaScript dan WebAssembly untuk membuka kampanye.</noscript></div>
+<body>{sprite}<div id="introSplash" class="introSplash" role="status" aria-label="Transisi JOKI.IN ke Cek Turnitin Gratis">
+  <div class="introStage">
+    <div class="introEmblem">
+      <svg class="introRing" width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+        <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2.5"/>
+        <circle class="introArc" cx="66" cy="66" r="56" fill="none" stroke="#25c77a" stroke-width="3" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" transform="rotate(-90 66 66)"/>
+      </svg>
+      <div class="introMedallion"><span class="introBrand" aria-hidden="true"></span></div>
+    </div>
+    <div class="introWords">
+      <div class="introWordA">JOKI.IN</div>
+      <div class="introWordB">Cek Turnitin <em>Gratis</em></div>
+    </div>
+    <div class="introSub">
+      <span class="introSubA">Teman Tugas Mahasiswa</span>
+      <span class="introSubB">Hadiah Cek Kemiripan</span>
+    </div>
+    <div class="introTrack" aria-hidden="true"><span class="introFill"></span></div>
+  </div>
+  <button type="button" class="introSkip" id="introSkip">Lewati</button>
+</div>
+<div id="root"><p class="srOnly" role="status">Memuat kampanye JOKI.IN…</p><noscript>Aktifkan JavaScript dan WebAssembly untuk membuka kampanye.</noscript></div>
 <dialog class="wide" id="preview" aria-label="Pratinjau bukti"><div class="dialogHead"><h2>Bukti</h2><button aria-label="Tutup" class="icon" data-dismiss>✕</button></div><img class="large" alt="Pratinjau bukti"></dialog>
 <div id="notice" aria-live="polite"></div><script type="module">
 const bundle = {{ {assets} }};
