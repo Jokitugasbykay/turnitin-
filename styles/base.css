@@ -102,8 +102,10 @@ small {
 	font-size: 13px;
 }
 .wrap {
-	width: min(calc(100% - 32px), var(--max));
-	margin: auto;
+	width: 100%;
+	max-width: var(--max);
+	margin: 0 auto;
+	padding-inline: 32px;
 	position: relative;
 }
 .section {
@@ -514,6 +516,9 @@ input[type="checkbox"] {
 	:root {
 		--nav: 64px;
 		--gap: 16px;
+	}
+	.wrap {
+		padding-inline: 16px;
 	}
 	.section {
 		padding-block: 44px;
