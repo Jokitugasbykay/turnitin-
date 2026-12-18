@@ -71,17 +71,36 @@ fn unrelated_approval_does_not_grant_quota() {
     assert!(s.review(101, ADMIN, Status::Approved, ""));
     assert_eq!(s.reward.next(), Reward::Locked);
     assert!(s.review(105, ADMIN, Status::Approved, ""));
-    assert_eq!(s.reward, Reward::Pending);
-    for expected in [
-        Reward::Recorded,
-        Reward::Available,
-        Reward::Active,
-        Reward::Empty,
-        Reward::Active,
-    ] {
+    assert_eq!(s.reward, Reward::Active);
+    for expected in [Reward::Empty, Reward::Active] {
         s.reward = s.reward.next();
         assert_eq!(s.reward, expected)
     }
+}
+#[test]
+fn approved_user_can_upload_pdf_and_docx() {
+    let mut a = App::default();
+    a.dispatch("login", 0, "");
+    a.dispatch("enter", 0, "");
+    for i in 0..3 {
+        a.dispatch("group", i, "1");
+        a.dispatch("sample", i, "");
+    }
+    a.dispatch("confirm", 0, "");
+    a.dispatch("submit", 0, "");
+    a.dispatch("route", 0, "admin");
+    a.dispatch("inspect", 105, "");
+    a.dispatch("approve", 0, "");
+    a.dispatch("decide", 0, "");
+    a.dispatch("route", 0, "dasbor");
+    assert!(a.html().contains("Unggah dokumen"));
+    a.dispatch("doc_file", 0, "catatan.txt\n12 KB");
+    assert!(a.html().contains("PDF, DOC, atau DOCX"));
+    a.dispatch("doc_file", 0, "Bab1_Skripsi.docx\n420 KB");
+    assert!(a.html().contains("Bab1_Skripsi.docx"));
+    a.dispatch("doc_done", 0, "");
+    assert!(a.html().contains("Hasil simulasi"));
+    assert!(a.html().contains("Riwayat cek sesi ini"));
 }
 #[test]
 fn reject_disguised_and_oversize() {

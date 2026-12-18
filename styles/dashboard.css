@@ -629,7 +629,220 @@ option {
 .history li p:empty {
 	display: none;
 }
+.approvedHero {
+	background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, transparent), transparent 55%), var(--surface);
+	border-color: color-mix(in srgb, var(--primary) 38%, var(--edge));
+}
+.approvedTop {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+.approvedIcon {
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	background: var(--wash);
+	border: var(--fine);
+	color: var(--mint);
+	flex-shrink: 0;
+}
+.approvedIcon svg {
+	width: 24px;
+	height: 24px;
+}
+.approvedTop p {
+	margin: 8px 0 0;
+}
+.checkCard {
+	display: grid;
+	gap: 16px;
+}
+.checkCard > p {
+	margin: 0;
+}
+.docZone {
+	border: 1.5px dashed color-mix(in srgb, var(--mint) 38%, var(--edge));
+	border-radius: 16px;
+	background: var(--background);
+	padding: 28px 20px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	text-align: center;
+	transition: border-color .2s, background .2s;
+}
+.docZone.over {
+	border-color: var(--primary);
+	background: var(--wash);
+}
+.docZone.busy progress {
+	width: min(320px, 100%);
+	height: 8px;
+	accent-color: var(--primary);
+}
+.docZone.busy svg {
+	color: var(--mint);
+	width: 28px;
+	height: 28px;
+}
+.docTrigger {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 18px;
+	border-radius: 12px;
+	width: 100%;
+}
+.docTrigger:hover {
+	background: var(--raised);
+}
+.docTrigger svg {
+	color: var(--mint);
+	width: 28px;
+	height: 28px;
+}
+.docPicked {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	flex-wrap: wrap;
+	padding: 16px;
+	border-radius: 14px;
+	border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--edge));
+	background: var(--background);
+}
+.docMeta {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	flex: 1;
+}
+.docMeta strong {
+	display: block;
+	overflow-wrap: anywhere;
+}
+.docBadge {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	display: grid;
+	place-items: center;
+	background: var(--wash);
+	color: var(--mint);
+	flex-shrink: 0;
+}
+.docOpts {
+	border-top: var(--fine);
+	padding-top: 16px;
+}
+.docOpts h3 {
+	font-size: 15px;
+	margin-bottom: 6px;
+}
+.resultCard {
+	display: grid;
+	gap: 22px;
+}
+.resultGrid {
+	display: grid;
+	grid-template-columns: 148px minmax(0, 1fr);
+	gap: 24px;
+	align-items: center;
+}
+.scoreRing {
+	--pct: 12%;
+	width: 144px;
+	height: 144px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: conic-gradient(var(--primary) var(--pct), var(--raised) 0);
+	position: relative;
+	margin: auto;
+}
+.scoreRing.score-mid {
+	background: conic-gradient(var(--warning) var(--pct), var(--raised) 0);
+}
+.scoreRing.score-high {
+	background: conic-gradient(var(--red) var(--pct), var(--raised) 0);
+}
+.scoreRing > div {
+	width: 112px;
+	height: 112px;
+	border-radius: 50%;
+	background: var(--surface);
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	text-align: center;
+}
+.scoreRing strong {
+	font-size: 32px;
+	line-height: 1.05;
+	letter-spacing: -.04em;
+}
+.breakdown {
+	display: grid;
+	gap: 8px;
+}
+.breakRow {
+	display: flex;
+	justify-content: space-between;
+	font-size: 14px;
+}
+.breakBar {
+	height: 7px;
+	border-radius: 999px;
+	background: var(--raised);
+	overflow: hidden;
+	margin-bottom: 6px;
+}
+.breakBar span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--primary);
+}
+.checkHistory {
+	display: grid;
+	gap: 12px;
+}
+.checkRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding-top: 12px;
+	border-top: var(--fine);
+}
+.checkRow > div {
+	min-width: 0;
+}
+.checkRow strong {
+	display: block;
+	font-size: 14.5px;
+	overflow-wrap: anywhere;
+}
 @media (max-width: 680px) {
+	.approvedTop {
+		flex-direction: column;
+		gap: 12px;
+	}
+	.resultGrid {
+		grid-template-columns: 1fr;
+		gap: 18px;
+	}
+	.resultCard .actions .btn {
+		width: 100%;
+	}
 	.workspace > .between:has(h1) {
 		margin-bottom: 18px;
 	}

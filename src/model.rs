@@ -113,10 +113,67 @@ impl Draft {
             || self.progress != [0; 3]
     }
 }
+#[derive(Clone, Debug)]
+pub struct CheckResult {
+    pub id: usize,
+    pub doc_name: String,
+    pub similarity: u8,
+    pub internet: u8,
+    pub publications: u8,
+    pub student_papers: u8,
+    pub quotes_excluded: bool,
+    pub bib_excluded: bool,
+}
+#[derive(Default, Clone, Debug)]
+pub struct CheckDraft {
+    pub doc_name: String,
+    pub doc_size: String,
+    pub exclude_quotes: bool,
+    pub exclude_bib: bool,
+    pub exclude_small: bool,
+    pub progress: u8,
+    pub error: String,
+    pub latest: Option<CheckResult>,
+    pub history: Vec<CheckResult>,
+}
+impl CheckDraft {
+    pub fn ready(&self) -> bool {
+        !self.doc_name.is_empty() && self.progress == 0 && self.error.is_empty()
+    }
+    pub fn complete(&mut self) -> CheckResult {
+        let base = if self.doc_name.to_lowercase().contains("contoh") {
+            14u8
+        } else {
+            11 + (self.doc_name.len() as u8 % 9)
+        };
+        let cut = u8::from(self.exclude_quotes) * 2
+            + u8::from(self.exclude_bib) * 2
+            + u8::from(self.exclude_small);
+        let similarity = base.saturating_sub(cut).max(4);
+        let internet = similarity.saturating_sub(similarity / 2).max(1);
+        let publications = similarity / 3;
+        let student_papers = similarity.saturating_sub(internet + publications);
+        let res = CheckResult {
+            id: 201 + self.history.len(),
+            doc_name: self.doc_name.clone(),
+            similarity,
+            internet,
+            publications,
+            student_papers,
+            quotes_excluded: self.exclude_quotes,
+            bib_excluded: self.exclude_bib,
+        };
+        self.progress = 0;
+        self.latest = Some(res.clone());
+        self.history.insert(0, res.clone());
+        res
+    }
+}
 pub struct Session {
     pub signed_in: bool,
     pub claims: Vec<Claim>,
     pub draft: Draft,
+    pub check: CheckDraft,
     pub reward: Reward,
     pub receipt: bool,
     pub revising: bool,
@@ -157,6 +214,11 @@ impl Default for Session {
             claims,
             signed_in: false,
             draft: Draft::default(),
+            check: CheckDraft {
+                exclude_quotes: true,
+                exclude_bib: true,
+                ..CheckDraft::default()
+            },
             reward: Reward::Locked,
             receipt: false,
             revising: false,
@@ -229,7 +291,7 @@ impl Session {
         if c.name == STUDENT {
             self.receipt = false;
             if decision == Status::Approved {
-                self.reward = Reward::Pending
+                self.reward = Reward::Active
             }
         }
         true

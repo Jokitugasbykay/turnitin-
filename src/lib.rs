@@ -115,7 +115,91 @@ impl App {
             "ack" => s.receipt = false,
             "reopen" => s.reopen(),
             "reward" if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) => {
-                s.reward = s.reward.next()
+                s.reward = s.reward.next();
+                if s.reward == Reward::Active {
+                    s.check.latest = None;
+                }
+            }
+            "doc_sample"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                s.check.doc_name = "Skripsi_Bab1_Contoh.pdf".into();
+                s.check.doc_size = "1,4 MB".into();
+                s.check.error.clear();
+                s.check.progress = 0;
+                s.check.latest = None;
+            }
+            "doc_file"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                if let Some((name, size)) = value.split_once('\n') {
+                    let clean = name.trim();
+                    let lower = clean.to_lowercase();
+                    if !(lower.ends_with(".pdf")
+                        || lower.ends_with(".doc")
+                        || lower.ends_with(".docx"))
+                    {
+                        s.check.error = "Format demo: pilih berkas PDF, DOC, atau DOCX.".into();
+                    } else {
+                        s.check.doc_name = clean.chars().take(120).collect();
+                        s.check.doc_size = size.trim().chars().take(32).collect();
+                        s.check.error.clear();
+                        s.check.progress = 0;
+                        s.check.latest = None;
+                    }
+                }
+            }
+            "doc_error"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                s.check.error = value.trim().chars().take(160).collect();
+                s.check.progress = 0;
+            }
+            "doc_clear"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                s.check.doc_name.clear();
+                s.check.doc_size.clear();
+                s.check.error.clear();
+                s.check.progress = 0;
+                s.check.latest = None;
+            }
+            "doc_opt"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                let on = value == "1";
+                match i {
+                    0 => s.check.exclude_quotes = on,
+                    1 => s.check.exclude_bib = on,
+                    2 => s.check.exclude_small = on,
+                    _ => {}
+                }
+            }
+            "doc_progress"
+                if s.signed_in
+                    && s.reward == Reward::Active
+                    && s.mine().is_some_and(|c| c.status == Status::Approved)
+                    && !s.check.doc_name.is_empty() =>
+            {
+                s.check.progress = value.parse::<u8>().unwrap_or(0).min(100);
+            }
+            "doc_done"
+                if s.signed_in
+                    && s.reward == Reward::Active
+                    && s.mine().is_some_and(|c| c.status == Status::Approved)
+                    && !s.check.doc_name.is_empty() =>
+            {
+                s.check.complete();
+                s.reward = Reward::Empty;
+            }
+            "doc_new"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                s.check.doc_name.clear();
+                s.check.doc_size.clear();
+                s.check.error.clear();
+                s.check.progress = 0;
+                s.check.latest = None;
             }
             "query" => self.query = value.into(),
             "filter" | "stat" => {
