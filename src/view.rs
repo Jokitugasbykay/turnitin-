@@ -242,150 +242,6 @@ fn tasks(d: &Draft) -> String {
     }
     h + "</article>"
 }
-fn approved_panel(s: &Session, c: &Claim) -> String {
-    let ch = &s.check;
-    let active = s.reward == Reward::Active;
-    let empty = s.reward == Reward::Empty;
-    let mut h = format!(
-        "<article class='paper approvedHero'><div class='approvedTop'><div class='approvedIcon' aria-hidden='true'>{}</div><div><div class='kicker ribbon'>Klaim disetujui · XMS-{}</div><h2>Cek Turnitin Gratis siap digunakan</h2><p>Bukti tiga grupmu sudah diverifikasi peninjau. Pilih dokumen di bawah untuk mencoba simulasi pengecekan lokal tanpa mengirim berkas ke server.</p></div></div></article>",
-        icon("CircleCheck"),
-        c.id
-    );
-    if let Some(res) = &ch.latest {
-        let tone = if res.similarity <= 20 {
-            "low"
-        } else if res.similarity <= 35 {
-            "mid"
-        } else {
-            "high"
-        };
-        let label = if res.similarity <= 20 {
-            "Kemiripan rendah"
-        } else if res.similarity <= 35 {
-            "Perlu tinjauan"
-        } else {
-            "Kemiripan tinggi"
-        };
-        write!(
-            h,
-            "<article class='paper resultCard'><div class='between'><div><div class='kicker ribbon'>Hasil simulasi · TRT-{}</div><h2>{}</h2></div><span class='badge approved'>{label}</span></div><div class='resultGrid'><div class='scoreRing score-{tone}' style='--pct:{}%' role='img' aria-label='Skor kemiripan {} persen'><div><strong>{}%</strong><small>Similarity</small></div></div><div class='breakdown'><div class='breakRow'><span>Sumber internet</span><strong>{}%</strong></div><div class='breakBar'><span style='width:{}%'></span></div><div class='breakRow'><span>Publikasi akademik</span><strong>{}%</strong></div><div class='breakBar'><span style='width:{}%'></span></div><div class='breakRow'><span>Arsip mahasiswa</span><strong>{}%</strong></div><div class='breakBar'><span style='width:{}%'></span></div><small>Filter: Kutipan {} · Daftar pustaka {}</small></div></div><div class='actions'><button class='btn' data-cmd='doc_new' {}>{} Dokumen baru</button><button class='btn line' data-report='{}|{}|{}|{}|{}'>{} Unduh ringkasan demo</button></div></article>",
-            res.id,
-            escape(&res.doc_name),
-            res.similarity.min(100),
-            res.similarity,
-            res.similarity,
-            res.internet,
-            (res.internet.saturating_mul(4)).min(100),
-            res.publications,
-            (res.publications.saturating_mul(4)).min(100),
-            res.student_papers,
-            (res.student_papers.saturating_mul(4)).min(100),
-            if res.quotes_excluded { "dikecualikan" } else { "dihitung" },
-            if res.bib_excluded { "dikecualikan" } else { "dihitung" },
-            disabled(!active),
-            icon("Upload"),
-            escape(&res.doc_name),
-            res.similarity,
-            res.internet,
-            res.publications,
-            res.student_papers,
-            icon("ArrowDown")
-        )
-        .unwrap();
-        if !active {
-            h.push_str("<div class='notice'>Kuota demo sudah terpakai. Tekan <strong>Simulasi reset</strong> di kartu hadiah untuk mencoba cek dokumen lagi.</div>");
-        }
-    } else {
-        let busy = ch.progress > 0;
-        let has_doc = !ch.doc_name.is_empty();
-        write!(
-            h,
-            "<article class='paper checkCard'><div class='between'><h2>Unggah dokumen</h2><span class='badge'>{}</span></div><p>Pilih berkas PDF, DOC, atau DOCX (maks. 20 MB untuk simulasi). Tidak ada dokumen yang dikirim keluar dari tab ini.</p><input type='file' hidden id='docInput' accept='.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'>",
-            if active {
-                "Kuota tersedia"
-            } else if empty {
-                "Kuota habis"
-            } else {
-                "Menunggu kuota"
-            }
-        )
-        .unwrap();
-        if busy {
-            write!(
-                h,
-                "<div class='docZone busy' aria-live='polite'>{}<strong>Memindai dokumen… {}%</strong><progress value='{}' max='100'></progress><small>{}</small></div>",
-                icon("Clock3"),
-                ch.progress,
-                ch.progress,
-                escape(&ch.doc_name)
-            )
-            .unwrap();
-        } else if has_doc {
-            write!(
-                h,
-                "<div class='docPicked'><div class='docMeta'><span class='docBadge' aria-hidden='true'>{}</span><div><strong>{}</strong><small>{} · Siap dipindai</small></div></div><div class='row'><button class='plain' data-doc-pick>{}Ganti</button><button class='icon red' data-cmd='doc_clear' aria-label='Hapus dokumen'>{}</button></div></div>",
-                icon("Images"),
-                escape(&ch.doc_name),
-                escape(&ch.doc_size),
-                icon("Replace"),
-                icon("Trash2")
-            )
-            .unwrap();
-        } else {
-            write!(
-                h,
-                "<div class='docZone' data-doc-drop><button class='docTrigger' data-doc-pick>{}<strong>Pilih dokumen tugas</strong><small>atau seret PDF / DOC / DOCX ke sini</small></button><button class='plain sample' data-cmd='doc_sample'>Pakai contoh dokumen</button></div>",
-                icon("Upload")
-            )
-            .unwrap();
-        }
-        if !ch.error.is_empty() {
-            write!(h, "<p class='error' role='alert'>{}</p>", escape(&ch.error)).unwrap();
-        }
-        write!(
-            h,
-            "<div class='docOpts'><h3>Opsi pengecekan</h3><label class='check'><input type='checkbox' data-doc-opt='0' {}>Kecualikan kutipan (Exclude quotes)</label><label class='check'><input type='checkbox' data-doc-opt='1' {}>Kecualikan daftar pustaka (Exclude bibliography)</label><label class='check'><input type='checkbox' data-doc-opt='2' {}>Kecualikan kecocokan kecil (&lt; 1%)</label></div><button class='btn full' data-doc-run {}>{} Mulai Cek Turnitin {}</button>",
-            if ch.exclude_quotes { "checked" } else { "" },
-            if ch.exclude_bib { "checked" } else { "" },
-            if ch.exclude_small { "checked" } else { "" },
-            disabled(!(active && ch.ready())),
-            icon("Send"),
-            icon("ArrowRight")
-        )
-        .unwrap();
-        if empty {
-            h.push_str("<small class='center'>Kuota demo sedang habis. Pilih Simulasi reset pada kartu hadiah.</small>");
-        } else if !has_doc {
-            h.push_str("<small class='center'>Pilih berkas atau gunakan contoh dokumen untuk memulai.</small>");
-        }
-        h.push_str("</article>");
-    }
-    if !ch.history.is_empty() {
-        h.push_str("<article class='paper checkHistory'><h3>Riwayat cek sesi ini</h3>");
-        for item in &ch.history {
-            write!(
-                h,
-                "<div class='checkRow'><div><strong>{}</strong><small>TRT-{} · Kutipan {} · Daftar pustaka {}</small></div><span class='badge approved'>{}%</span></div>",
-                escape(&item.doc_name),
-                item.id,
-                if item.quotes_excluded { "nonaktif" } else { "aktif" },
-                if item.bib_excluded { "nonaktif" } else { "aktif" },
-                item.similarity
-            )
-            .unwrap();
-        }
-        h.push_str("</article>");
-    }
-    write!(
-        h,
-        "<article class='paper decision'><h3>Bukti klaim · XMS-{}</h3>{}{}</article>",
-        c.id,
-        proofs(&c.files),
-        history(c)
-    )
-    .unwrap();
-    h
-}
 fn dashboard(s: &Session) -> String {
     if !s.signed_in {
         return format!("<div class='wrap workspace'><h1>Dasbor mahasiswa</h1><p>Gunakan profil demo untuk melihat klaim.</p>{}</div>",btn("login","Masuk ke demo",""));
@@ -395,10 +251,12 @@ fn dashboard(s: &Session) -> String {
     let active = s.reward == Reward::Active;
     let empty = s.reward == Reward::Empty;
     let mut h=format!("<div class='wrap workspace'><div class='kicker ribbon'><svg aria-hidden='true' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.7'><use href='#Snowflake'/></svg>Christmas Special 2026</div><div class='between'><h1>Dasbor mahasiswa</h1><span class='badge'>Simulasi lokal</span></div><div class='board'><aside><article class='paper'>{}<p class='eligible'>{}Memenuhi syarat demo</p><small>Status klaim</small><strong aria-live='polite'>{stage}</strong></article><article class='reward'><div class='rosette' aria-hidden='true'>{}</div><div class='kicker'>{} Hadiahmu</div><h2>Cek Turnitin Gratis</h2><span class='badge'>{status}</span><div class='quota'>Kuota mingguan demo<strong>{}</strong></div><div class='meter'><span style='width:{}%'></span></div><small>{} Jumlah, masa berlaku, dan jadwal reset belum ditetapkan.</small>",person(STUDENT),icon("Check"),icon("Snowflake"),icon("Gift"),if active{"Tersedia"}else if empty{"Habis"}else{"—"},if active{100}else{0},if empty{"Kuota contoh telah digunakan."}else{"Belum ada pemakaian."});
-    if next.is_empty() {
-        h.push_str("<p>Hadiah tersedia setelah klaim disetujui.</p>")
+    if s.mine().is_some_and(|c| c.status == Status::Approved) {
+        h.push_str("<button class='btn gold full' data-open-bansos>Buka Bansos Turnitin →</button>");
+    } else if next.is_empty() {
+        h.push_str("<p>Hadiah tersedia setelah klaim disetujui.</p>");
     } else {
-        h.push_str(&btn("reward", next, "gold full"))
+        h.push_str(&btn("reward", next, "gold full"));
     }
     h.push_str("</article></aside><div class='stack'>");
     if s.editable() {
@@ -412,33 +270,29 @@ fn dashboard(s: &Session) -> String {
         }
         h.push_str(&tasks(&s.draft));
     } else if let Some(c) = s.mine() {
-        if !s.receipt && c.status == Status::Approved {
-            h.push_str(&approved_panel(s, c));
+        let (copy, action) = if s.receipt {
+            (
+                "Bukti telah masuk ke antrean simulasi. Tidak ada berkas yang dikirim ke server."
+                    .to_string(),
+                btn("ack", "Lihat status klaim", ""),
+            )
         } else {
-            let (copy, action) = if s.receipt {
-                (
-                    "Bukti telah masuk ke antrean simulasi. Tidak ada berkas yang dikirim ke server."
-                        .to_string(),
-                    btn("ack", "Lihat status klaim", ""),
-                )
-            } else {
-                match c.status {
-                    Status::Pending => (
-                        "Coba keputusan peninjau melalui menu admin demo.".into(),
-                        "<a class='btn' href='#admin'>Buka admin demo</a>".into(),
-                    ),
-                    Status::Rejected => (
-                        escape(&c.history.last().unwrap().1),
-                        btn("reopen", "Perbaiki bukti", ""),
-                    ),
-                    Status::Approved => (
-                        "Klaim disetujui. Buka kartu hadiah untuk mencoba simulasi kuota.".into(),
-                        String::new(),
-                    ),
-                }
-            };
-            write!(h,"<article class='paper decision'><div class='kicker ribbon'>Klaim mahasiswa</div><h2>{stage}</h2><p>{copy}</p>{action}<h3>XMS-{} · 3 grup dinyatakan</h3>{}{}</article>",c.id,proofs(&c.files),history(c)).unwrap()
-        }
+            match c.status {
+                Status::Pending => (
+                    "Coba keputusan peninjau melalui menu admin demo.".into(),
+                    "<a class='btn' href='#admin'>Buka admin demo</a>".into(),
+                ),
+                Status::Rejected => (
+                    escape(&c.history.last().unwrap().1),
+                    btn("reopen", "Perbaiki bukti", ""),
+                ),
+                Status::Approved => (
+                    "Klaim sudah disetujui admin. Kamu sekarang bisa masuk ke halaman khusus Bansos Turnitin untuk unggah PDF, DOC, atau DOCX.".into(),
+                    format!("<button class='btn' data-open-bansos>{} Masuk ke Bansos Turnitin {}</button>", icon("Gift"), icon("ArrowRight")),
+                ),
+            }
+        };
+        write!(h,"<article class='paper decision'><div class='kicker ribbon'>Klaim mahasiswa</div><h2>{stage}</h2><p>{copy}</p>{action}<h3>XMS-{} · 3 grup dinyatakan</h3>{}{}</article>",c.id,proofs(&c.files),history(c)).unwrap()
     }
     h + "</div></div></div>"
 }

@@ -78,7 +78,7 @@ fn unrelated_approval_does_not_grant_quota() {
     }
 }
 #[test]
-fn approved_user_can_upload_pdf_and_docx() {
+fn approved_user_gets_bansos_turnitin_access() {
     let mut a = App::default();
     a.dispatch("login", 0, "");
     a.dispatch("enter", 0, "");
@@ -88,19 +88,16 @@ fn approved_user_can_upload_pdf_and_docx() {
     }
     a.dispatch("confirm", 0, "");
     a.dispatch("submit", 0, "");
+    assert!(!a.html().contains("data-open-bansos"));
     a.dispatch("route", 0, "admin");
     a.dispatch("inspect", 105, "");
     a.dispatch("approve", 0, "");
     a.dispatch("decide", 0, "");
     a.dispatch("route", 0, "dasbor");
-    assert!(a.html().contains("Unggah dokumen"));
-    a.dispatch("doc_file", 0, "catatan.txt\n12 KB");
-    assert!(a.html().contains("PDF, DOC, atau DOCX"));
-    a.dispatch("doc_file", 0, "Bab1_Skripsi.docx\n420 KB");
-    assert!(a.html().contains("Bab1_Skripsi.docx"));
-    a.dispatch("doc_done", 0, "");
-    assert!(a.html().contains("Hasil simulasi"));
-    assert!(a.html().contains("Riwayat cek sesi ini"));
+    let html = a.html();
+    assert!(html.contains("data-open-bansos"));
+    assert!(html.contains("Masuk ke Bansos Turnitin"));
+    assert!(!html.contains("id='docInput'"));
 }
 #[test]
 fn reject_disguised_and_oversize() {

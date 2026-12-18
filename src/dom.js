@@ -24,6 +24,30 @@ function toast(text) {
 	notice.textContent = text;
 	if (text) timer = setTimeout(() => toast(""), 2800);
 }
+const BANSOS_KEY = "jokiin_bansos_access";
+function syncBansosAccess(page, rootEl) {
+	if (page === "dasbor" && rootEl.querySelector("[data-open-bansos]")) {
+		sessionStorage.setItem(
+			BANSOS_KEY,
+			JSON.stringify({
+				approved: true,
+				student: "Nara Putri",
+				claimId: "XMS-105",
+				approvedAt: new Date().toISOString(),
+			}),
+		);
+	} else if (rootEl.querySelector(".notice") || page === "beranda") {
+		if (rootEl.querySelector(".badge.rejected"))
+			sessionStorage.removeItem(BANSOS_KEY);
+	}
+}
+function openBansos() {
+	if (!sessionStorage.getItem(BANSOS_KEY)) {
+		toast("Akses Bansos Turnitin terkunci sampai klaim disetujui admin.");
+		return;
+	}
+	location.href = "./bansosturnitin/";
+}
 function syncHeader() {
 	const header = document.querySelector("header");
 	if (header) header.classList.toggle("scrolled", window.scrollY > 24);
@@ -71,9 +95,13 @@ function render(command, index = 0, value = "") {
 		toast("");
 		preview.close();
 	}
-	if (command === "reset") session++;
+	if (command === "reset") {
+		session++;
+		sessionStorage.removeItem(BANSOS_KEY);
+	}
 	const y = scrollY;
 	root.innerHTML = response.slice(second + 1);
+	syncBansosAccess(page, root);
 	syncHeader();
 	for (const img of root.querySelectorAll("img[data-file]")) {
 		const key = img.dataset.file;
@@ -179,44 +207,12 @@ document.addEventListener("click", async (e) => {
 		menu(!$("#nav")?.classList.contains("open"));
 		return;
 	}
+	if ("openBansos" in d) {
+		openBansos();
+		return;
+	}
 	if ("pick" in d) {
 		$('[data-input="' + d.pick + '"]').click();
-		return;
-	}
-	if ("docPick" in d) {
-		$("#docInput")?.click();
-		return;
-	}
-	if ("docRun" in d) {
-		const epoch = session;
-		for (const pct of [18, 46, 74, 96]) {
-			if (session !== epoch) return;
-			render("doc_progress", 0, String(pct));
-			await delay(260);
-		}
-		if (session !== epoch) return;
-		render("doc_done");
-		toast("Simulasi cek Turnitin selesai.");
-		return;
-	}
-	if ("report" in d) {
-		const [name, sim, net, pub, stu] = d.report.split("|");
-		const text = [
-			"JOKI.IN - Ringkasan Simulasi Cek Turnitin",
-			"Dokumen: " + name,
-			"Skor kemiripan: " + sim + "%",
-			"Sumber internet: " + net + "%",
-			"Publikasi akademik: " + pub + "%",
-			"Arsip mahasiswa: " + stu + "%",
-			"Catatan: Ini hasil simulasi lokal untuk demo frontend.",
-		].join("\n");
-		const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = "ringkasan-turnitin-demo.txt";
-		a.click();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		toast("Ringkasan demo diunduh.");
 		return;
 	}
 	if ("zoom" in d) {
@@ -257,20 +253,6 @@ document.addEventListener("change", (e) => {
 		render("group", Number(t.dataset.group), t.checked ? "1" : "0");
 	if ("input" in t.dataset)
 		choose(Number(t.dataset.input), Array.from(t.files));
-	if (t.id === "docInput" && t.files?.length) {
-		const f = t.files[0];
-		if (f.size > 20 * 1024 * 1024) {
-			render("doc_error", 0, "Ukuran dokumen demo maksimal 20 MB.");
-			return;
-		}
-		const sizeLabel =
-			f.size >= 1024 * 1024
-				? (f.size / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB"
-				: Math.max(1, Math.round(f.size / 1024)) + " KB";
-		render("doc_file", 0, f.name + "\n" + sizeLabel);
-	}
-	if ("docOpt" in t.dataset)
-		render("doc_opt", Number(t.dataset.docOpt), t.checked ? "1" : "0");
 });
 document.addEventListener("input", (e) => {
 	const t = e.target;
@@ -279,24 +261,6 @@ document.addEventListener("input", (e) => {
 });
 for (const key of ["dragover", "dragleave", "drop"])
 	document.addEventListener(key, (e) => {
-		const docZone = e.target.closest("[data-doc-drop]");
-		if (docZone) {
-			if (key !== "dragleave") e.preventDefault();
-			docZone.classList.toggle("over", key === "dragover");
-			if (key === "drop" && e.dataTransfer.files?.length) {
-				const f = e.dataTransfer.files[0];
-				if (f.size > 20 * 1024 * 1024) {
-					render("doc_error", 0, "Ukuran dokumen demo maksimal 20 MB.");
-					return;
-				}
-				const sizeLabel =
-					f.size >= 1024 * 1024
-						? (f.size / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB"
-						: Math.max(1, Math.round(f.size / 1024)) + " KB";
-				render("doc_file", 0, f.name + "\n" + sizeLabel);
-			}
-			return;
-		}
 		const slot = e.target.closest(".slot");
 		if (key !== "dragleave") e.preventDefault();
 		if (!slot) return;
@@ -328,7 +292,18 @@ if (splashEl) {
 	});
 }
 function navigate() {
-	render("route", 0, location.hash.slice(1, 128));
+	const target = location.hash.slice(1, 128);
+	if (target === "bansosturnitin") {
+		if (sessionStorage.getItem(BANSOS_KEY)) {
+			location.replace("./bansosturnitin/");
+		} else {
+			history.replaceState(null, "", "#beranda");
+			render("route", 0, "beranda");
+			toast("Akses Bansos Turnitin hanya untuk klaim yang sudah disetujui admin.");
+		}
+		return;
+	}
+	render("route", 0, target);
 }
 try {
 	const bytes = Uint8Array.from(atob(binary), (c) => c.charCodeAt(0));
