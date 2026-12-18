@@ -319,6 +319,7 @@ pub fn render(app: &App) -> String {
     } else {
         ("login", "Masuk")
     };
+    let mut nav_links = String::new();
     let mut foot_nav = String::new();
     for (hash, text) in [
         ("beranda", "Beranda"),
@@ -326,16 +327,13 @@ pub fn render(app: &App) -> String {
         ("syarat", "Syarat"),
         ("faq", "FAQ"),
     ] {
-        write!(
-            foot_nav,
-            "<a href='#{hash}' {}>{text}</a>",
-            if app.page == hash {
-                "aria-current='page'"
-            } else {
-                ""
-            }
-        )
-        .unwrap();
+        let current = if app.page == hash {
+            "aria-current='page'"
+        } else {
+            ""
+        };
+        write!(nav_links, "<a href='#{hash}' {current}>{text}</a>").unwrap();
+        write!(foot_nav, "<a href='#{hash}' {current}>{text}</a>").unwrap();
     }
     let dash_label = if app.s.signed_in {
         "Buka Dasbor"
@@ -348,5 +346,14 @@ pub fn render(app: &App) -> String {
         _ => home(app.s.signed_in),
     };
     let up = "<svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5'/><path d='m5 12 7-7 7 7'/></svg>";
-    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<div class='account'><button class='enter' data-cmd='{action}'><span class='enterIcon'>{}</span><span>{label}</span></button></div></div></header><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'><div class='footGrid'><div class='footBrand'>{logo}<p>Cek Turnitin Gratis untuk mahasiswa dari JOKI.IN.</p></div><nav class='footCol' aria-label='Navigasi'><h3>Navigasi</h3>{foot_nav}</nav><div class='footCol'><h3>Dasbor</h3><button class='footLink' data-cmd='login'>{dash_label}</button><a href='#admin'>Admin demo {}</a><button class='footLink' data-cmd='demo'>Mode demo</button></div></div><div class='footBottom'><span class='footNote'>Simulasi lokal · Tanpa unggahan server</span><div class='footMeta'><span>JOKI.IN © 2026</span><button class='backTop' data-top aria-label='Kembali ke atas'>{up}</button></div></div></div></footer>{}",if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("ArrowRight"),modal(app))
+    let drawer = format!(
+        "<nav id='nav' aria-label='Menu navigasi'>{nav_links}<div class='drawerDivider'></div><button class='btn full' data-cmd='login'>{} {}</button><div class='drawerLinks'><a href='#admin'>Admin demo</a><button class='footLink' data-cmd='demo'>Mode demo</button></div></nav>",
+        if app.s.signed_in {
+            "Buka Dasbor"
+        } else {
+            "Coba Klaim Gratis"
+        },
+        icon("ArrowRight")
+    );
+    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='barWrap'><div class='bar'>{logo}<div class='account'><button class='enter' data-cmd='{action}'>{label}</button><button class='hamburger' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'><span class='iconMenu'>{}</span><span class='iconClose'>{}</span></button></div></div>{drawer}</div></header><div class='navBackdrop' data-nav-close aria-hidden='true'></div><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'><div class='footGrid'><div class='footBrand'>{logo}<p>Cek Turnitin Gratis untuk mahasiswa dari JOKI.IN.</p></div><nav class='footCol' aria-label='Navigasi'><h3>Navigasi</h3>{foot_nav}</nav><div class='footCol'><h3>Dasbor</h3><button class='footLink' data-cmd='login'>{dash_label}</button><a href='#admin'>Admin demo {}</a><button class='footLink' data-cmd='demo'>Mode demo</button></div></div><div class='footBottom'><span class='footNote'>Simulasi lokal · Tanpa unggahan server</span><div class='footMeta'><span>JOKI.IN © 2026</span><button class='backTop' data-top aria-label='Kembali ke atas'>{up}</button></div></div></div></footer>{}",icon("Menu"),icon("X"),icon("ArrowRight"),modal(app))
 }

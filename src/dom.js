@@ -24,6 +24,19 @@ function toast(text) {
 	notice.textContent = text;
 	if (text) timer = setTimeout(() => toast(""), 2800);
 }
+function syncHeader() {
+	const header = document.querySelector("header");
+	if (header) header.classList.toggle("scrolled", window.scrollY > 24);
+}
+function menu(open) {
+	const nav = $("#nav");
+	const trigger = $("[data-menu]");
+	if (!nav || !trigger) return;
+	nav.classList.toggle("open", open);
+	trigger.setAttribute("aria-expanded", String(open));
+	trigger.setAttribute("aria-label", open ? "Tutup menu" : "Menu");
+	document.body.classList.toggle("nav-open", open);
+}
 function render(command, index = 0, value = "") {
 	const old = document.activeElement,
 		wasOpen = $("#modal");
@@ -61,6 +74,7 @@ function render(command, index = 0, value = "") {
 	if (command === "reset") session++;
 	const y = scrollY;
 	root.innerHTML = response.slice(second + 1);
+	syncHeader();
 	for (const img of root.querySelectorAll("img[data-file]")) {
 		const key = img.dataset.file;
 		if (key.startsWith("blob:")) img.src = key;
@@ -148,11 +162,23 @@ async function choose(i, files) {
 }
 document.addEventListener("click", async (e) => {
 	const b = e.target.closest("button");
-	if (!b) return;
+	if (!b) {
+		if (
+			e.target.closest("[data-nav-close]") ||
+			e.target.closest("#nav a") ||
+			($("#nav.open") && !e.target.closest("header"))
+		)
+			menu(false);
+		return;
+	}
 	const d = b.dataset;
 	if ("dismiss" in d) return preview.close();
 	if ("skip" in d) return $("#konten").focus();
 	if ("top" in d) return window.scrollTo({ top: 0, behavior: "smooth" });
+	if ("menu" in d) {
+		menu(!$("#nav")?.classList.contains("open"));
+		return;
+	}
 	if ("pick" in d) {
 		$('[data-input="' + d.pick + '"]').click();
 		return;
@@ -210,6 +236,13 @@ for (const key of ["dragover", "dragleave", "drop"])
 		if (key === "drop")
 			choose(Number(slot.dataset.slot), Array.from(e.dataTransfer.files));
 	});
+document.addEventListener("keydown", (e) => {
+	if (e.key === "Escape" && $("#nav.open") && !$("dialog[open]")) {
+		menu(false);
+		$("[data-menu]")?.focus();
+	}
+});
+window.addEventListener("scroll", syncHeader, { passive: true });
 function navigate() {
 	render("route", 0, location.hash.slice(1, 128));
 }
