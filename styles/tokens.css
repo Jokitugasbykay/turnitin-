@@ -42,7 +42,7 @@
 	--nav: 78px;
 	--rad: 20px;
 	--gap: 22px;
-	--max: 1192px;
+	--max: 1440px;
 	--pad: clamp(20px, 2.3vw, 32px);
 	--line: 1px solid var(--edge);
 	--fine: 1px solid var(--edge-soft);

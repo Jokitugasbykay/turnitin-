@@ -163,7 +163,8 @@ async function choose(i, files) {
 document.addEventListener("click", async (e) => {
 	const b = e.target.closest("button");
 	if (!b) {
-		if (e.target.closest("a")) menu(false);
+		if (e.target.closest("a") || ($("#nav.open") && !e.target.closest("header")))
+			menu(false);
 		return;
 	}
 	const d = b.dataset;

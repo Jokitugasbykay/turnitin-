@@ -86,8 +86,8 @@
 	display: grid;
 	align-items: center;
 	grid-template-columns: 48% 52%;
-	min-height: clamp(536px, 46vw, 670px);
-	padding-block: clamp(56px, 5.6vw, 85px) clamp(64px, 6.4vw, 90px);
+	min-height: clamp(540px, 44vw, 680px);
+	padding-block: clamp(56px, 5.2vw, 84px) clamp(64px, 5.8vw, 88px);
 }
 .intro {
 	position: relative;
@@ -169,10 +169,10 @@
 	pointer-events: none;
 }
 .art img {
-	width: 111%;
+	width: 106%;
 	max-width: none;
 	height: auto;
-	margin: -6% 0 -6% -3%;
+	margin: -4% 0 -4% -2%;
 	filter: drop-shadow(
 		0 25px 22px color-mix(in srgb, var(--shade) 35%, transparent)
 	);
@@ -367,49 +367,57 @@ details p {
 	.heroGrid {
 		display: flex;
 		flex-direction: column;
-		padding-block: 42px 28px;
+		padding-block: 36px 24px;
 		text-align: center;
-		gap: 24px;
+		gap: 20px;
+		min-height: 0;
 	}
 	.intro {
 		width: 100%;
 	}
 	.art {
-		width: min(93%, 420px);
+		width: min(96%, 400px);
+		margin-inline: auto;
 	}
 	.art img {
 		margin: 0;
 		width: 100%;
 	}
 	.hero h1 {
-		font-size: clamp(44px, 13vw, 68px);
-		margin: 18px 0 24px;
+		font-size: clamp(42px, 12.2vw, 64px);
+		margin: 16px 0 22px;
 	}
 	.hero h1 em {
-		font-size: 1.29em;
+		font-size: 1.28em;
 	}
 	.stars {
 		transform-origin: top left;
-		transform: scale(0.69);
-		left: 105%;
+		transform: scale(0.64);
+		left: 103%;
+		top: 20%;
 	}
 	.edition {
 		margin: auto;
-		font-size: 10px;
-		padding: 7px 12px;
+		font-size: 10.5px;
+		padding: 7px 13px;
 	}
 	.hero .actions {
 		justify-content: center;
 		margin-top: 22px;
+		gap: 10px;
 	}
 	.hero .btn.primary,
 	.learn {
-		min-height: 50px;
-		padding-inline: 15px;
+		min-height: 48px;
+		padding-inline: 18px;
+		font-size: 14px;
+		flex: 1 1 auto;
+		max-width: 220px;
 	}
 	.intro p {
 		max-width: 26em;
 		margin: auto;
+		font-size: 15px;
 	}
 	.hero {
 		background: radial-gradient(
@@ -427,16 +435,16 @@ details p {
 	.stepgrid,
 	.split {
 		grid-template-columns: 1fr;
-		gap: 18px;
+		gap: 16px;
 	}
 	.stepgrid {
-		margin-top: 28px;
+		margin-top: 26px;
 	}
 	.stephead {
-		margin-bottom: 15px;
+		margin-bottom: 14px;
 	}
 	.stepgrid article {
-		padding: 24px;
+		padding: 20px;
 	}
 	.steps h2 {
 		max-width: 13em;
@@ -444,29 +452,42 @@ details p {
 	}
 	.requirements,
 	.final {
-		padding-block: 52px;
+		padding-block: 44px;
+	}
+	.rule {
+		align-items: flex-start;
+		line-height: 1.5;
 	}
 	summary {
 		font-size: 16px;
+		min-height: 52px;
+		padding: 16px 0;
 	}
 	.faq h2 {
 		margin-bottom: 0;
 	}
 }
-@media (max-width: 370px) {
+@media (max-width: 390px) {
+	.hero .actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
 	.hero .btn.primary,
 	.learn {
-		padding-inline: 12px;
-		font-size: 13px;
-	}
-	.hero .btn.primary svg:last-child {
-		display: none;
-	}
-	.intro p {
+		width: 100%;
+		max-width: none;
+		padding-inline: 16px;
 		font-size: 14px;
 	}
+	.stars {
+		transform: scale(0.56);
+		left: 101%;
+	}
+	.intro p {
+		font-size: 14.5px;
+	}
 	.heroGrid {
-		padding-top: 34px;
+		padding-top: 30px;
 	}
 }
 .intro p {
@@ -476,21 +497,8 @@ details p {
 	.winter b:nth-of-type(3) {
 		display: none;
 	}
-	.hero .actions {
-		gap: 9px;
-	}
-	.hero .btn.primary,
-	.learn {
-		padding-inline: 13px;
-	}
 	.primary svg:last-child {
-		margin-left: 1px;
-	}
-}
-@media (max-width: 369px) {
-	.hero .btn.primary,
-	.learn {
-		padding-inline: 11px;
+		margin-left: 2px;
 	}
 }
 @media (min-width: 761px) and (max-width: 960px) {
