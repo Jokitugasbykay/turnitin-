@@ -5,9 +5,12 @@ pub const STEPS: [(&str,&str,&str);3]=[
     ("Gift","Ajukan klaim","Periksa kembali buktimu. Setelah peninjau menyetujui klaim, coba aktifkan hadiah di dasbor.")
 ];
 pub const RULES: [(&str, &str); 4] = [
-    ("GraduationCap", "Gunakan profil mahasiswa contoh."),
-    ("Share2", "Tandai tiga grup yang berbeda."),
-    ("Images", "Siapkan satu PNG atau JPEG per grup."),
+    ("GraduationCap", "Cukup login untuk mulai."),
+    ("Share2", "Bagikan ke tiga grup yang berbeda."),
+    (
+        "Images",
+        "Kirim bukti dalam bentuk JPG tanpa diedit atau di-crop per grup.",
+    ),
     (
         "ShieldCheck",
         "Samarkan nama, nomor, dan isi percakapan pribadi.",
