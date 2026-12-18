@@ -1,6 +1,6 @@
 # Panduan integrasi mendatang
 
-Gunakan README untuk membangun artefak. Pastikan jalur relatif aset dan MIME application/wasm berfungsi di subdirektori tujuan. Selaraskan router fragmen dengan router situs induk sebelum menyematkan modul. Isolasi CSS global dan tangani mount satu kali.
+Gunakan README untuk membangun artefak. Keluaran tunggal menyematkan Wasm dan aset. Pastikan kebijakan konten host mengizinkan modul dan gaya tersemat serta WebAssembly. Bila diperlukan, pisahkan kembali aset melalui pack.rs dan sesuaikan penghubung browser. Selaraskan router fragmen dengan router situs induk sebelum menyematkan modul. Isolasi CSS global dan tangani mount satu kali.
 
 | Batas simulasi | Lokasi | Penggantian saat integrasi |
 | --- | --- | --- |

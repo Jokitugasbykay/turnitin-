@@ -1,4 +1,5 @@
 //! Rust/Wasm frontend. Browser effects live in the DOM bridge.
+mod content;
 pub mod evidence;
 pub mod model;
 mod view;

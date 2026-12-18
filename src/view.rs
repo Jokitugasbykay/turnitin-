@@ -10,7 +10,7 @@ pub fn escape(s: &str) -> String {
 }
 fn icon(id: &str) -> String {
     format!(
-        r##"<svg aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="./assets/icons.svg#{id}"/></svg>"##
+        r##"<svg aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#{id}"/></svg>"##
     )
 }
 fn sparkle(size: u32) -> String {
@@ -18,41 +18,36 @@ fn sparkle(size: u32) -> String {
         r#"<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 40 40" fill="currentColor"><path d="M20 0C22 16 24 18 40 20C24 22 22 24 20 40C18 24 16 22 0 20C16 18 18 16 20 0"/></svg>"#
     )
 }
-fn snow(tag: &str) -> String {
+fn snow() -> String {
     let mut h = String::from("<div class='winter' aria-hidden='true'>");
-    for i in 0..148u32 {
+    for i in 0..124u32 {
         let x = (i * 7134 + i * i * 140) % 10000;
         let y = (i * 3980 + i * i * 88) % 10000;
-        let s = 1 + i % 4;
+        let s = 1 + i % 3;
         write!(h,"<i style='left:{}%;top:{}%;width:{s}px;height:{s}px;animation-delay:-{}s;opacity:.{}'></i>",x as f32/100.,y as f32/100.,i as f32*0.36,2+i%5).unwrap();
     }
     for (x, y, s) in [
-        (2, 35, 16),
-        (46, 13, 13),
-        (49, 42, 24),
-        (93, 30, 32),
-        (95, 63, 12),
-        (51, 71, 15),
-        (6, 77, 12),
-        (88, 12, 14),
-        (54, 18, 21),
-        (42, 87, 19),
+        (4, 62, 11),
+        (42, 16, 13),
+        (48, 54, 22),
+        (94, 60, 20),
+        (39, 77, 10),
+        (82, 9, 14),
+        (55, 27, 10),
+        (90, 81, 9),
+        (23, 6, 8),
     ] {
         write!(h, "<b style='left:{x}%;top:{y}%'>{}</b>", sparkle(s)).unwrap();
     }
-    write!(h,"<svg class='forest' viewBox='0 0 1440 220' preserveAspectRatio='none'><defs><path id='tree{tag}' d='M0 0L-9 23L-5 21L-14 37L-8 35L-20 54L-12 51L-24 70L-14 66L-31 88L-3 82L-3 100H3V82L30 88L14 66L24 70L12 51L20 54L8 35L14 37L5 21L9 23Z'/></defs>").unwrap();
-    for i in 0..142 {
-        let x = (i * 457) % 1520 - 35;
-        let edge = ((x as f32 - 720.).abs() / 720.).powi(5);
-        let height = (30 + (i * 83) % 91) as f32 * (0.42 + edge * 1.12);
-        let (fill, opacity) = if i % 2 == 0 {
-            ("#407262", 0.35)
-        } else {
-            ("#042f2c", 0.92)
-        };
-        write!(h,"<use href='#tree{tag}' fill='{fill}' opacity='{opacity}' transform='translate({x} {}) scale({})'/>",228.-edge*35.-height+(i%3) as f32*8.,height/100.).unwrap();
-    }
-    h + "</svg></div>"
+    h + "</div>"
+}
+fn pendants() -> String {
+    format!(
+        r#"<div class="pendants" aria-hidden="true"><span>{}</span><span>{}</span><span>{}</span></div>"#,
+        sparkle(18),
+        icon("Snowflake"),
+        sparkle(13)
+    )
 }
 fn person(name: &str) -> String {
     let initials: String = name
@@ -82,7 +77,7 @@ fn history(c: &Claim) -> String {
     list + "</ol></div>"
 }
 fn preview(p: &Proof, i: usize) -> String {
-    format!("<button class='thumb' data-zoom='{i}' aria-label='Perbesar bukti grup {i}'><img src='{}' alt='Bukti grup {i}'>{}</button>",escape(&p.url),icon("ZoomIn"))
+    format!("<button class='thumb' data-zoom='{i}' aria-label='Perbesar bukti grup {i}'><img data-file='{}' alt='Bukti grup {i}'>{}</button>",escape(&p.url),icon("ZoomIn"))
 }
 fn proofs(files: &Files) -> String {
     let mut list = String::from("<div class='proofgrid'>");
@@ -110,6 +105,7 @@ fn btn(cmd: &str, label: &str, variant: &str) -> String {
     format!("<button class='btn {variant}' data-cmd='{cmd}'>{label}</button>")
 }
 fn home(logged: bool) -> String {
+    use crate::content::*;
     let cta = btn(
         "login",
         &format!(
@@ -122,50 +118,51 @@ fn home(logged: bool) -> String {
             },
             icon("ArrowRight")
         ),
-        "gold",
+        "primary",
     );
     let mut html = format!(
-        r##"<section class="hero">{}<div class="wrap heroGrid"><div class="intro">
- <div class="kicker">{} Christmas Special 2026</div>
- <h1>Cek Turnitin<br><em>Gratis<span class="stars">{}{}{}</span></em></h1>
- <p>Hadiah Natal untuk mahasiswa. Coba alur berbagi ke <strong>3 grup</strong> dan pengajuan kuota cek kemiripan tulisan.</p>
- <div class="actions">{cta}<a class="learn" href="#cara"><span>{}</span>Cara Ikut</a></div></div>
- <div class="art"><img src="./assets/campus.webp" width="1400" height="1122" alt="Kampus bersalju di dalam bola kaca Natal"></div></div></section>
- <section class="steps wrap section" id="cara"><div class="orn">{}</div><h2>Cara Ikut <em>Versi Demo</em></h2><div class="stepgrid">"##,
-        snow("hero"),
+        r##"<section class="hero">{}{}<div class="wrap heroGrid">
+    <div class="intro">
+    <div class="kicker edition">{} Christmas Special 2026</div>
+    <h1>Cek Turnitin<br><em>Gratis<span class="stars" aria-hidden="true">{}{}{}</span>
+    <svg class="swoop" aria-hidden="true" viewBox="0 0 300 22" fill="currentColor"><path d="M2 19Q112 -5 292 6C300 6 299 9 290 9Q161 3 11 21Z"/><path d="M141 13Q212 7 268 13L256 14Q209 11 141 15Z"/></svg></em></h1>
+    <p>Hadiah Natal untuk mahasiswa dari JOKI.IN. Bagikan tautan ke <strong>3 grup</strong> untuk mengajukan klaim gratis.</p>
+    <div class="actions">{cta}<a class="learn" href="#cara">Cara Ikut {}</a></div>
+    </div>
+    <div class="art"><img data-file="./assets/gift.webp" width="1402" height="1122" alt="Kampus bersalju dalam bola kaca Natal, dikelilingi hadiah dan pohon berlampu emas."></div>
+    </div></section>
+    <section class="steps wrap section" id="cara"><div class="orn">{}</div><div class="kicker">Cara ikut</div><h2>Tiga langkah menuju <em>hadiahmu</em></h2><div class="stepgrid">"##,
+        snow(),
+        pendants(),
         icon("Snowflake"),
-        sparkle(40),
-        sparkle(18),
-        sparkle(12),
+        sparkle(36),
+        sparkle(16),
+        sparkle(11),
         icon("ArrowDown"),
-        sparkle(20)
+        icon("Snowflake")
     );
-    for (i,(symbol,title,copy)) in [("Share2","Bagikan tautan","Masuk dengan profil contoh dan tandai tiga grup. Kamu tidak perlu mengirim pesan."),("Images","Unggah bukti","Lampirkan tangkapan layar berformat PNG atau JPEG untuk setiap grup. Kamu juga bisa memakai contoh."),("Gift","Klaim hadiah","Coba tinjauan admin dan lihat bagaimana status hadiah berubah di dasbor.")].iter().enumerate(){
- write!(html,"<article><div class='stephead'><div class='seal'>{}</div><span>0{}</span></div><h3>{title}</h3><p>{copy}</p></article>",icon(symbol),i+1).unwrap();
- }
-    html.push_str("</div></section><section class='requirements' id='syarat'><div class='wrap split'><div><div class='kicker'>Hadiah mahasiswa</div><h2>Cek kemiripan<br><em>tulisanmu</em></h2><p>Jumlah kuota, periode, dan ketentuan peserta belum ditetapkan. Gunakan demonstrasi ini untuk menjelajahi alurnya.</p></div><div class='paper'><h3>Skenario partisipasi demo</h3>");
-    for (symbol, text) in [
-        ("GraduationCap", "Masuk dengan akun mahasiswa fiktif."),
-        (
-            "Share2",
-            "Tandai tiga grup sebagai simulasi berbagi tautan.",
-        ),
-        (
-            "ShieldCheck",
-            "Lampirkan gambar contoh tanpa informasi pribadi.",
-        ),
-        (
-            "CalendarSync",
-            "Tunggu persetujuan untuk melihat simulasi kuota.",
-        ),
-    ] {
-        write!(html, "<div class='rule'>{}{text}</div>", icon(symbol)).unwrap();
+    for (i, (symbol, title, copy)) in STEPS.iter().enumerate() {
+        write!(html,"<article><div class='stephead'><div class='seal'>{}</div><span>0{}</span></div><h3>{title}</h3><p>{copy}</p></article>",icon(symbol),i+1).unwrap();
     }
-    html.push_str("</div></div></section><section class='wrap section split faq' id='faq'><div><div class='kicker'>FAQ</div><h2>Pertanyaan<br><em>umum</em></h2></div><div>");
-    for (q,a) in [("Apa yang saya dapatkan?","Kampanye ini menawarkan kuota cek kemiripan tulisan dengan Turnitin. Demo ini tidak memproses dokumen."),("Apakah harus menggunakan email kampus?","Syarat email belum ditentukan. Di sini kamu bisa mencoba dengan profil fiktif."),("Bukti apa yang perlu disiapkan?","Gunakan contoh yang tersedia atau satu PNG atau JPEG per grup, maksimal 5 MB dan 20 megapiksel dalam demo. Hindari data pribadi."),("Kapan kuota diperbarui?","Jumlah, masa berlaku, dan frekuensi pemberian kuota belum ditetapkan."),("Bagaimana jika klaim ditolak?","Baca alasan penolakan di dasbor. Di versi demo kamu bisa memperbaiki dan mengajukan ulang."),("Apakah harus mengirim tautan?","Tidak. Tautan di sini hanya contoh. Kamu dapat mencoba seluruh alur tanpa mengirim pesan.")]{
- write!(html,"<details><summary>{q}{}</summary><p>{a}</p></details>",icon("ChevronDown")).unwrap();
- }
-    format!("{html}</div></section><section class='final'>{}<div class='wrap'><h2>Siap mencoba <em>demonya?</em></h2>{cta}</div></section>",snow("end"))
+    html.push_str("</div></section><section class='requirements' id='syarat'><div class='wrap split'><div><div class='kicker'>Syarat partisipasi</div><h2>Siapkan <em>buktimu</em></h2><p>Di versi demo, kamu bisa mencoba seluruh alur tanpa mengirim pesan atau dokumen asli. Jumlah kuota dan periode kampanye belum ditetapkan.</p></div><div class='paper'><h3>Yang perlu kamu siapkan</h3>");
+    for (symbol, text) in RULES {
+        write!(
+            html,
+            "<div class='rule'>{}<span>{text}</span></div>",
+            icon(symbol)
+        )
+        .unwrap();
+    }
+    html.push_str("</div></div></section><section class='wrap section split faq' id='faq'><div><div class='kicker'>FAQ</div><h2>Pertanyaan <em>umum</em></h2></div><div>");
+    for (q, a) in FAQ {
+        write!(
+            html,
+            "<details><summary>{q}{}</summary><p>{a}</p></details>",
+            icon("ChevronDown")
+        )
+        .unwrap();
+    }
+    format!("{html}</div></section><section class='final'>{}<div class='wrap'><div class='kicker'>{} Christmas Special 2026</div><h2>Siap klaim <em>hadiahmu?</em></h2>{cta}</div></section>",snow(),icon("Snowflake"))
 }
 fn slot(d: &Draft, i: usize) -> String {
     let n = i + 1;
@@ -217,7 +214,7 @@ fn dashboard(s: &Session) -> String {
     let (status, next) = s.reward.labels();
     let active = s.reward == Reward::Active;
     let empty = s.reward == Reward::Empty;
-    let mut h=format!("<div class='wrap workspace'><div class='between'><h1>Dasbor mahasiswa</h1><span class='badge'>Simulasi lokal</span></div><div class='board'><aside><article class='paper'>{}<p class='eligible'>{}Memenuhi syarat demo</p><small>Status klaim</small><strong aria-live='polite'>{stage}</strong></article><article class='reward'><div class='kicker'>Hadiahmu</div><h2>Cek Turnitin Gratis</h2><span class='badge'>{status}</span><div class='quota'>Kuota contoh<strong>{}</strong></div><div class='meter'><span style='width:{}%'></span></div><small>{} Jumlah, masa berlaku, dan jadwal reset belum ditetapkan.</small>",person(STUDENT),icon("Check"),if active{"Tersedia"}else if empty{"Habis"}else{"—"},if active{100}else{0},if empty{"Kuota contoh telah digunakan."}else{"Belum ada pemakaian."});
+    let mut h=format!("<div class='wrap workspace'><div class='kicker ribbon'><svg aria-hidden='true' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.7'><use href='#Snowflake'/></svg>Christmas Special 2026</div><div class='between'><h1>Dasbor mahasiswa</h1><span class='badge'>Simulasi lokal</span></div><div class='board'><aside><article class='paper'>{}<p class='eligible'>{}Memenuhi syarat demo</p><small>Status klaim</small><strong aria-live='polite'>{stage}</strong></article><article class='reward'><div class='rosette' aria-hidden='true'>{}</div><div class='kicker'>{} Hadiahmu</div><h2>Cek Turnitin Gratis</h2><span class='badge'>{status}</span><div class='quota'>Kuota mingguan demo<strong>{}</strong></div><div class='meter'><span style='width:{}%'></span></div><small>{} Jumlah, masa berlaku, dan jadwal reset belum ditetapkan.</small>",person(STUDENT),icon("Check"),icon("Snowflake"),icon("Gift"),if active{"Tersedia"}else if empty{"Habis"}else{"—"},if active{100}else{0},if empty{"Kuota contoh telah digunakan."}else{"Belum ada pemakaian."});
     if next.is_empty() {
         h.push_str("<p>Hadiah tersedia setelah klaim disetujui.</p>")
     } else {
@@ -257,17 +254,17 @@ fn dashboard(s: &Session) -> String {
                 ),
             }
         };
-        write!(h,"<article class='paper decision'><h2>{stage}</h2><p>{copy}</p>{action}<h3>XMS-{} · 3 grup dinyatakan</h3>{}{}</article>",c.id,proofs(&c.files),history(c)).unwrap()
+        write!(h,"<article class='paper decision'><div class='kicker ribbon'>Klaim mahasiswa</div><h2>{stage}</h2><p>{copy}</p>{action}<h3>XMS-{} · 3 grup dinyatakan</h3>{}{}</article>",c.id,proofs(&c.files),history(c)).unwrap()
     }
     h + "</div></div></div>"
 }
 fn queue(app: &App) -> String {
-    let mut h=String::from("<div class='wrap workspace'><div class='between'><h1>Tinjauan klaim</h1><span class='badge'>Admin demo</span></div><div class='between'><p>API admin belum terhubung. Profil dan keputusan hanya untuk simulasi.</p><button class='plain' data-cmd='login'>Dasbor mahasiswa</button></div><div class='stats'>");
+    let mut h=String::from("<div class='wrap workspace'><div class='kicker ribbon'><svg aria-hidden='true' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.7'><use href='#Snowflake'/></svg>Christmas Special 2026</div><div class='between'><h1>Tinjauan klaim</h1><span class='badge'>Admin demo</span></div><div class='between'><p>Tinjau bukti dan beri catatan. Keputusan hanya berlaku di tab ini.</p><button class='plain' data-cmd='login'>Dasbor mahasiswa</button></div><div class='stats'>");
     let mut options = String::from("<option value='all'>Semua status</option>");
     for status in [Status::Pending, Status::Approved, Status::Rejected] {
         let key = status.key();
         let selected = app.filter == key;
-        write!(h,"<button class='paper' data-cmd='stat' data-value='{key}' aria-pressed='{selected}'>{}<b>{}</b></button>",badge(status),app.s.claims.iter().filter(|c|c.status==status).count()).unwrap();
+        write!(h,"<button class='paper stat-{key}' data-cmd='stat' data-value='{key}' aria-pressed='{selected}'>{}<b>{}</b></button>",badge(status),app.s.claims.iter().filter(|c|c.status==status).count()).unwrap();
         write!(
             options,
             "<option value='{key}' {}>{}</option>",
@@ -296,7 +293,7 @@ fn modal(app: &App) -> String {
  Modal::None=>return String::new(),
  Modal::Login=>{
  let err=if app.failed{"<p role='alert' class='error'>Simulasi masuk gagal. Silakan coba lagi.</p>"}else{""};
- ("Masuk ke JOKI.IN".into(),format!("<p>Login JOKI.IN belum terhubung. Gunakan profil fiktif untuk mencoba simulasi tanpa akun Google.</p>{}{err}<button class='btn line full' data-enter>Lanjutkan ke demo Google</button><label class='check'><input type='checkbox' id='fail'>Coba simulasi gagal masuk</label>",person(STUDENT)),false)
+ ("Masuk ke JOKI.IN".into(),format!("<p>Gunakan profil contoh ini untuk mencoba klaim. Kamu tidak perlu masuk ke akun Google asli.</p>{}{err}<button class='btn line full' data-enter><span class=google aria-hidden=true></span>Lanjutkan ke demo Google</button><label class='check'><input type='checkbox' id='fail'>Coba simulasi gagal masuk</label>",person(STUDENT)),false)
  }
  Modal::Demo=>("Mode demo".into(),format!("<p>Semua aksi hanya berlaku di tab ini. Muat ulang untuk menghapus perubahan.</p><div class='stack'>{}{}<button class='plain red' data-cmd='logout'>Atur ulang demo</button></div>",btn("login","Dasbor mahasiswa",""),btn("admin","Tinjau sebagai admin","line")),false),
  Modal::Logout=>("Atur ulang sesi?".into(),format!("<p>Kamu akan keluar. Semua perubahan lokal dan gambar demo akan dilepas dari sesi.</p><div class='actions'>{}{}</div>",btn("close","Batal","line"),btn("reset","Ya, atur ulang","danger")),false),
@@ -311,7 +308,7 @@ fn modal(app: &App) -> String {
  }
  Modal::Decide(_,decision)=>(if decision==Status::Approved{"Setujui klaim?"}else{"Tolak klaim?"}.into(),format!("<p>Keputusan ini hanya berlaku dalam simulasi.</p><p>{}</p><div class='actions'>{}{}</div>",escape(&app.note),btn("close","Batal","line"),btn("decide","Konfirmasi","")),false)
  };
-    format!("<dialog id='modal' class='{}' aria-labelledby='subject'><div class='dialogHead'><h2 id='subject'>{title}</h2><button class='icon' data-cmd='close' aria-label='Tutup'>{}</button></div>{body}</dialog>",if wide{"wide"}else{""},icon("X"))
+    format!("<dialog id='modal' class='{}' aria-labelledby='subject'><div class='kicker ribbon'>JOKI.IN &nbsp; / &nbsp; Demo</div><div class='dialogHead'><h2 id='subject'>{title}</h2><button class='icon' data-cmd='close' aria-label='Tutup'>{}</button></div>{body}</dialog>",if wide{"wide"}else{""},icon("X"))
 }
 pub fn render(app: &App) -> String {
     let logo="<a class='logo' href='#beranda' aria-label='JOKI.IN Beranda'><span class='brandmark'><span class='srOnly'>JOKI.IN</span></span></a>";
@@ -347,5 +344,5 @@ pub fn render(app: &App) -> String {
         "dasbor" => dashboard(&app.s),
         _ => home(app.s.signed_in),
     };
-    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<nav id='nav' aria-label='Navigasi utama'>{nav}</nav><div class='account'><button class='icon theme' aria-label='Tema terang' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span></button><button class='enter' data-cmd='{action}'>{}{label}</button><button class='hamburger icon' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'>{}</button></div></div></header><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'>{logo}<span>© 2026 JOKI.IN · Simulasi lokal</span><a href='#admin'>Admin demo {}</a><button class='tools' data-cmd='demo'>{}Mode demo</button></div></footer>{}",icon("Sun"),icon("Moon"),if app.s.signed_in{icon("UserRound")}else{"<img src='./assets/g.svg' width='18' height='18' alt=''>".into()},icon("Menu"),icon("ArrowRight"),icon("Settings2"),modal(app))
+    format!("<button class='skip' data-skip>Lewati ke konten</button><header id='beranda'><div class='wrap bar'>{logo}<nav id='nav' aria-label='Navigasi utama'>{nav}</nav><div class='account'><button class='icon theme' aria-label='Tema terang' data-theme-switch><span class='sun'>{}</span><span class='moon'>{}</span></button><button class='enter' data-cmd='{action}'>{}{label}</button><button class='hamburger icon' aria-label='Menu' data-menu aria-expanded='false' aria-controls='nav'>{}</button></div></div></header><main id='konten' tabindex='-1'>{content}</main><footer><div class='wrap foot'>{logo}<span>© 2026 JOKI.IN · Simulasi lokal</span><a href='#admin'>Admin demo {}</a><button class='tools' data-cmd='demo'>{}Mode demo</button></div></footer>{}",icon("Sun"),icon("Moon"),if app.s.signed_in{icon("UserRound")}else{"<span class='google' aria-hidden='true'></span>".into()},icon("Menu"),icon("ArrowRight"),icon("Settings2"),modal(app))
 }

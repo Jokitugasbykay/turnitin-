@@ -1,5 +1,18 @@
-# Tampilan JOKI.IN
+# Sistem visual Christmas Special 2026
 
-Acuan warna adalah jokiin.my.id. Tema gelap menggunakan latar #0b0d10, panel #171a1f, aksen #25c77a dan teks #f8fafc. Tema terang menggunakan #f8fcfa, putih, #079669 dan #0f172a. Ubah token di styles/brand.css yang dimuat setelah aturan dasar.
+Ini rancangan untuk ditinjau pemilik. Aturan tema dipusatkan di styles/tokens.css.
 
-Plus Jakarta Sans dimuat lokal. Judul penawaran memiliki ukuran terbesar, diikuti judul bagian, isi dan label. Pertahankan jarak antarkontrol melalui gap dan padding pada komponen. Tata letak menyesuaikan di 1000 dan 760 piksel. Pada ponsel gunakan menu ringkas dan susun panel secara vertikal. Pertahankan fokus keyboard, label status tertulis, dialog native dan aturan prefers-reduced-motion saat mengubah komponen.
+| Peran | Gelap | Terang |
+| --- | --- | --- |
+| Latar | #0B0D0F | #F8FCFA |
+| Panel | #171A1E | #FFFFFF |
+| Aksi utama | #25C77A | #087651 |
+| Sorotan mint | #7DF0B5 | #08734D |
+| Aksen champagne | #EFD095 | #895C18 |
+| Teks utama | #FAF9F4 | #112820 |
+
+Plus Jakarta Sans dipakai pada teks dan kontrol. Fraunces italic menandai kata kunci penawaran dan hadiah. Aksen emas menghubungkan lencana, garis tangan, bintang dan nomor langkah. Ilustrasi kampus mempertemukan tema mahasiswa dan Natal. Ikon dan logo disematkan agar tidak bergantung pada jaringan.
+
+Batas lebar isi 1192 piksel. Jarak standar antarpanel 22 piksel dan radius panel 20 piksel. Navigasi beralih ke menu ringkas sampai 760 piksel. Dasbor berubah menjadi satu kolom sampai 890 piksel dan unggahan ditumpuk sampai 680 piksel. Perubahan gerak mengikuti prefers-reduced-motion. Kontrol memakai fokus keyboard, label teks dan dialog native.
+
+Ubah warna hanya di token. Periksa kontras tema gelap serta terang. Sesudah revisi, jalankan kembali perintah build di README dan buka index.html yang baru.

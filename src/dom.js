@@ -69,6 +69,11 @@ function render(command, index = 0, value = "") {
 	if (command === "reset") session++;
 	const y = scrollY;
 	root.innerHTML = response.slice(second + 1);
+	for (const img of root.querySelectorAll("img[data-file]")) {
+		const key = img.dataset.file;
+		if (key.startsWith("blob:")) img.src = key;
+		else if (bundle[key]) img.src = bundle[key];
+	}
 	themeLabel();
 	const modal = $("#modal");
 	if (modal) {
@@ -241,13 +246,12 @@ function navigate() {
 	render("route", 0, location.hash.slice(1, 128));
 }
 try {
-	const res = await fetch("./turnitin_free.wasm");
-	if (!res.ok) throw new Error("Wasm not available");
-	const { instance } = await WebAssembly.instantiate(await res.arrayBuffer());
+	const bytes = Uint8Array.from(atob(binary), (c) => c.charCodeAt(0));
+	const { instance } = await WebAssembly.instantiate(bytes);
 	wasm = instance.exports;
 	navigate();
 	window.addEventListener("hashchange", navigate);
 } catch {
 	root.textContent =
-		"Modul Rust belum termuat. Buka hasil build lewat server statis HTTP dan muat ulang.";
+		"Modul Rust belum termuat. Gunakan browser terbaru dengan WebAssembly aktif, lalu muat ulang.";
 }
