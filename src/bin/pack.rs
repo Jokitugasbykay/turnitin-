@@ -123,8 +123,13 @@ const binary = "{wasm}";
     );
     fs::create_dir_all("dist")?;
     fs::write("dist/index.html", html)?;
+    fs::create_dir_all("dist/bansosturnitin")?;
+    let redirect = r#"<!doctype html><html lang="id"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#bansosturnitin"><script>location.replace("../#bansosturnitin")</script><title>JOKI.IN</title></head><body></body></html>"#;
+    fs::write("dist/bansosturnitin/index.html", redirect)?;
     if env::args().any(|arg| arg == "--pages") {
         fs::copy("dist/index.html", "index.html")?;
+        fs::create_dir_all("bansosturnitin")?;
+        fs::copy("dist/bansosturnitin/index.html", "bansosturnitin/index.html")?;
     }
     println!("Standalone Rust/Wasm frontend ready in dist/index.html");
     Ok(())

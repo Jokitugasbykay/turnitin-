@@ -252,7 +252,7 @@ fn dashboard(s: &Session) -> String {
     let empty = s.reward == Reward::Empty;
     let mut h=format!("<div class='wrap workspace'><div class='kicker ribbon'><svg aria-hidden='true' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.7'><use href='#Snowflake'/></svg>Christmas Special 2026</div><div class='between'><h1>Dasbor mahasiswa</h1><span class='badge'>Simulasi lokal</span></div><div class='board'><aside><article class='paper'>{}<p class='eligible'>{}Memenuhi syarat demo</p><small>Status klaim</small><strong aria-live='polite'>{stage}</strong></article><article class='reward'><div class='rosette' aria-hidden='true'>{}</div><div class='kicker'>{} Hadiahmu</div><h2>Cek Turnitin Gratis</h2><span class='badge'>{status}</span><div class='quota'>Kuota mingguan demo<strong>{}</strong></div><div class='meter'><span style='width:{}%'></span></div><small>{} Jumlah, masa berlaku, dan jadwal reset belum ditetapkan.</small>",person(STUDENT),icon("Check"),icon("Snowflake"),icon("Gift"),if active{"Tersedia"}else if empty{"Habis"}else{"—"},if active{100}else{0},if empty{"Kuota contoh telah digunakan."}else{"Belum ada pemakaian."});
     if s.mine().is_some_and(|c| c.status == Status::Approved) {
-        h.push_str("<button class='btn gold full' data-open-bansos>Buka Bansos Turnitin →</button>");
+        h.push_str("<button class='btn gold full' data-cmd='bansos'>Buka Bansos Turnitin →</button>");
     } else if next.is_empty() {
         h.push_str("<p>Hadiah tersedia setelah klaim disetujui.</p>");
     } else {
@@ -288,7 +288,7 @@ fn dashboard(s: &Session) -> String {
                 ),
                 Status::Approved => (
                     "Klaim sudah disetujui admin. Kamu sekarang bisa masuk ke halaman khusus Bansos Turnitin untuk unggah PDF, DOC, atau DOCX.".into(),
-                    format!("<button class='btn' data-open-bansos>{} Masuk ke Bansos Turnitin {}</button>", icon("Gift"), icon("ArrowRight")),
+                    format!("<button class='btn' data-cmd='bansos'>{} Masuk ke Bansos Turnitin {}</button>", icon("Gift"), icon("ArrowRight")),
                 ),
             }
         };
@@ -348,7 +348,147 @@ fn modal(app: &App) -> String {
  };
     format!("<dialog id='modal' class='{}' aria-labelledby='subject'><div class='kicker ribbon'>JOKI.IN &nbsp; / &nbsp; Demo</div><div class='dialogHead'><h2 id='subject'>{title}</h2><button class='icon' data-cmd='close' aria-label='Tutup'>{}</button></div>{body}</dialog>",if wide{"wide"}else{""},icon("X"))
 }
+fn bansos(app: &App) -> String {
+    let s = &app.s;
+    let Some(c) = s.mine().filter(|c| c.status == Status::Approved) else {
+        return home(s.signed_in);
+    };
+    let ch = &s.check;
+    let has_quota = s.reward == Reward::Active;
+    let total = ch.history.len();
+    let avg = if total == 0 {
+        "—".to_string()
+    } else {
+        let sum: usize = ch.history.iter().map(|r| r.similarity as usize).sum();
+        format!("{}%", (sum + total / 2) / total)
+    };
+    let last_scan = if total == 0 { "Belum ada" } else { "Hari ini" };
+    let busy = ch.progress > 0;
+    let has_doc = !ch.doc_name.is_empty();
+    let initials: String = STUDENT
+        .split_whitespace()
+        .filter_map(|p| p.chars().next())
+        .collect();
+
+    let mut drop_html = String::new();
+    if busy {
+        write!(
+            drop_html,
+            "<strong>Memindai dokumen… {}%</strong><small>{}</small><div class='bsBar'><span style='width:{}%'></span></div>",
+            ch.progress,
+            escape(&ch.doc_name),
+            ch.progress
+        )
+        .unwrap();
+    } else if has_doc {
+        write!(
+            drop_html,
+            "<div class='bsChip'><div><strong>{}</strong><small>{} · Siap dipindai</small></div><div class='row'><button class='plain' data-doc-pick>Ganti</button><button class='icon red' data-cmd='doc_clear' aria-label='Hapus dokumen'>{}</button></div></div>",
+            escape(&ch.doc_name),
+            escape(&ch.doc_size),
+            icon("Trash2")
+        )
+        .unwrap();
+    } else {
+        write!(
+            drop_html,
+            "<button class='bsTrigger' data-doc-pick>{}<strong>Pilih file PDF, DOC, atau DOCX</strong><small>Maks. 20 MB · Seret berkas ke sini</small></button><button class='plain sample' data-cmd='doc_sample'>Pakai contoh dokumen</button>",
+            icon("Upload")
+        )
+        .unwrap();
+    }
+
+    let err_html = if ch.error.is_empty() {
+        String::new()
+    } else {
+        format!("<p class='error' role='alert'>{}</p>", escape(&ch.error))
+    };
+
+    let (dl_btn, result_html) = if let Some(res) = &ch.latest {
+        let tone = if res.similarity <= 20 {
+            "var(--primary)"
+        } else if res.similarity <= 35 {
+            "var(--warning)"
+        } else {
+            "var(--red)"
+        };
+        let dl = format!(
+            "<button class='plain' data-report='{}|{}|{}|{}|{}|XMS-{}'>Unduh ringkasan {}</button>",
+            escape(&res.doc_name),
+            res.similarity,
+            res.internet,
+            res.publications,
+            res.student_papers,
+            c.id,
+            icon("ArrowDown")
+        );
+        let body = format!(
+            "<div class='bsResult'><div class='bsDonut' style='--pct:{}%;--ring:{tone}' role='img' aria-label='Skor kemiripan {} persen'><div><strong>{}%</strong><small>Similarity</small></div></div><div class='bsBars'><div class='bsBreak'><div><span>Sumber internet</span><strong>{}%</strong></div><div class='bsTrack'><span style='width:{}%'></span></div></div><div class='bsBreak'><div><span>Publikasi akademik</span><strong>{}%</strong></div><div class='bsTrack'><span style='width:{}%'></span></div></div><div class='bsBreak'><div><span>Arsip mahasiswa</span><strong>{}%</strong></div><div class='bsTrack'><span style='width:{}%'></span></div></div></div></div>",
+            res.similarity.min(100),
+            res.similarity,
+            res.similarity,
+            res.internet,
+            (res.internet.saturating_mul(4)).min(100),
+            res.publications,
+            (res.publications.saturating_mul(4)).min(100),
+            res.student_papers,
+            (res.student_papers.saturating_mul(4)).min(100)
+        );
+        (dl, body)
+    } else {
+        (
+            String::new(),
+            "<div class='bsEmpty'>Belum ada dokumen dipindai pada sesi ini. Pilih file PDF, DOC, atau DOCX di panel sebelah kiri lalu tekan <strong>Mulai Cek Turnitin</strong>.</div>".to_string(),
+        )
+    };
+
+    let mut hist_html = String::new();
+    if !ch.history.is_empty() {
+        hist_html.push_str("<div class='bsHistory'>");
+        for item in &ch.history {
+            write!(
+                hist_html,
+                "<div class='bsHistRow'><div class='bsHistLeft'><span class='bsHistIcon' aria-hidden='true'>{}</span><div><strong>{}</strong><small>TRT-{}</small></div></div><span class='badge approved'>{}%</span></div>",
+                icon("Images"),
+                escape(&item.doc_name),
+                item.id,
+                item.similarity
+            )
+            .unwrap();
+        }
+        hist_html.push_str("</div>");
+    }
+
+    let reset_btn = if has_quota {
+        String::new()
+    } else {
+        "<button class='bsMiniBtn' data-cmd='bs_reset'>Reset kuota demo</button>".to_string()
+    };
+
+    format!(
+        "<div class='bsShell'><div class='bsTop'><div class='wrap bsTopIn'><div class='bsCrumb'><a href='#beranda'>JOKI.IN</a><span>/</span><strong>Bansos Turnitin</strong><span class='bsDot' aria-hidden='true'></span></div><div class='bsRight'><div class='bsUser'><span class='avatar'>{initials}</span><div><strong>{STUDENT}</strong><small>Terverifikasi</small></div></div><button class='bsBack' data-cmd='login'>{} <span>Kembali</span></button></div></div></div><main id='konten' tabindex='-1' class='wrap bsMain'><section class='bsGreeting'><h1>Halo, <em>{STUDENT}</em></h1><p>Akses Cek Turnitin Gratis sudah disetujui admin</p></section><section class='bsStrip'><span class='badge approved'>Akses aktif · XMS-{}</span><span>Unggah PDF, DOC, atau DOCX. Berkas diproses lokal di tab ini pada mode demo.</span></section><section class='bsMetrics'><article class='bsHeroCard'><div><span class='bsLabel'>Kuota Cek Gratis</span><div class='bsBig'>{}</div></div><div class='bsHeroMeta'><div><div>Kuota mingguan demo akun ini</div><div>Klaim disetujui · XMS-{}</div></div>{reset_btn}</div></article><div class='bsMiniGrid'><article class='bsStat'><span class='bsStatIcon' aria-hidden='true'>{}</span><div><small>Total cek</small><strong>{total}</strong></div></article><article class='bsStat'><span class='bsStatIcon' aria-hidden='true'>{}</span><div><small>Rata-rata skor</small><strong>{avg}</strong></div></article><article class='bsStat'><span class='bsStatIcon' aria-hidden='true'>{}</span><div><small>Terakhir dipindai</small><strong>{last_scan}</strong></div></article><article class='bsStat'><span class='bsStatIcon' aria-hidden='true'>{}</span><div><small>Status klaim</small><strong class='mint'>Disetujui</strong></div></article></div></section><section class='bsPanels'><article class='bsPanel'><div class='between'><h2>Unggah dokumen</h2><span class='badge {}'>{}</span></div><input type='file' hidden id='docInput' accept='.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'><div class='bsDrop' data-doc-drop>{drop_html}</div>{err_html}<div class='bsOpts'><label class='opt'><input type='checkbox' data-doc-opt='0' {}>Kecualikan kutipan</label><label class='opt'><input type='checkbox' data-doc-opt='1' {}>Kecualikan daftar pustaka</label><label class='opt'><input type='checkbox' data-doc-opt='2' {}>Kecualikan kecocokan &lt; 1%</label></div><button class='btn full' data-doc-run {}>Mulai Cek Turnitin {}</button></article><article class='bsPanel'><div class='between'><h2>Hasil &amp; riwayat cek</h2>{dl_btn}</div>{result_html}{hist_html}</article></section></main></div>{}",
+        icon("ArrowDown"),
+        c.id,
+        if has_quota { "1 Tersedia" } else { "0 Habis" },
+        c.id,
+        icon("Check"),
+        icon("Search"),
+        icon("Clock3"),
+        icon("ShieldCheck"),
+        if has_quota { "approved" } else { "pending" },
+        if has_quota { "Kuota tersedia" } else { "Kuota habis" },
+        if ch.exclude_quotes { "checked" } else { "" },
+        if ch.exclude_bib { "checked" } else { "" },
+        if ch.exclude_small { "checked" } else { "" },
+        disabled(!(has_quota && ch.ready())),
+        icon("ArrowRight"),
+        modal(app)
+    )
+}
 pub fn render(app: &App) -> String {
+    if app.page == "bansosturnitin" {
+        return bansos(app);
+    }
     let logo="<a class='logo' href='#beranda' aria-label='JOKI.IN Beranda'><span class='brandmark'><span class='srOnly'>JOKI.IN</span></span></a>";
     let (action, label) = if app.s.signed_in {
         if app.page == "dasbor" {

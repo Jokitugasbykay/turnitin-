@@ -1,0 +1,3 @@
+# Reproducible static artifacts produced by src/bin/pack.rs
+/index.html linguist-generated=true -diff
+/bansosturnitin/index.html linguist-generated=true -diff

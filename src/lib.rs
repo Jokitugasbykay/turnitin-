@@ -39,7 +39,14 @@ impl Default for App {
 }
 impl App {
     fn navigate(&mut self, to: &str) {
-        self.page = if matches!(to, "admin" | "dasbor" | "cara" | "faq" | "syarat") {
+        let approved = self.s.signed_in
+            && self
+                .s
+                .mine()
+                .is_some_and(|c| c.status == Status::Approved);
+        self.page = if to == "bansosturnitin" && approved {
+            "bansosturnitin"
+        } else if matches!(to, "admin" | "dasbor" | "cara" | "faq" | "syarat") {
             to
         } else {
             "beranda"
@@ -75,6 +82,13 @@ impl App {
                 }
             }
             "demo" => self.modal = Modal::Demo,
+            "bansos" => self.navigate("bansosturnitin"),
+            "bs_reset"
+                if s.signed_in && s.mine().is_some_and(|c| c.status == Status::Approved) =>
+            {
+                s.reward = Reward::Active;
+                s.check.progress = 0;
+            }
             "admin" => self.navigate("admin"),
             "logout" => self.modal = Modal::Logout,
             "reset" if matches!(self.modal, Modal::Logout) => *self = Self::default(),

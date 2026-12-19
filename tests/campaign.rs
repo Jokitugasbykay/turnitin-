@@ -80,6 +80,8 @@ fn unrelated_approval_does_not_grant_quota() {
 #[test]
 fn approved_user_gets_bansos_turnitin_access() {
     let mut a = App::default();
+    a.dispatch("route", 0, "bansosturnitin");
+    assert!(!a.html().contains("bsShell"));
     a.dispatch("login", 0, "");
     a.dispatch("enter", 0, "");
     for i in 0..3 {
@@ -88,16 +90,28 @@ fn approved_user_gets_bansos_turnitin_access() {
     }
     a.dispatch("confirm", 0, "");
     a.dispatch("submit", 0, "");
-    assert!(!a.html().contains("data-open-bansos"));
+    assert!(!a.html().contains("data-cmd='bansos'"));
     a.dispatch("route", 0, "admin");
     a.dispatch("inspect", 105, "");
     a.dispatch("approve", 0, "");
     a.dispatch("decide", 0, "");
     a.dispatch("route", 0, "dasbor");
-    let html = a.html();
-    assert!(html.contains("data-open-bansos"));
-    assert!(html.contains("Masuk ke Bansos Turnitin"));
-    assert!(!html.contains("id='docInput'"));
+    let dash = a.html();
+    assert!(dash.contains("data-cmd='bansos'"));
+    assert!(dash.contains("Masuk ke Bansos Turnitin"));
+    assert!(!dash.contains("id='docInput'"));
+    a.dispatch("bansos", 0, "");
+    let bs = a.html();
+    assert!(bs.contains("bsShell"));
+    assert!(bs.contains("Halo, <em>Nara Putri</em>"));
+    assert!(bs.contains("id='docInput'"));
+    a.dispatch("doc_file", 0, "catatan.txt\n12 KB");
+    assert!(a.html().contains("PDF, DOC, atau DOCX"));
+    a.dispatch("doc_file", 0, "Bab1_Skripsi.docx\n420 KB");
+    assert!(a.html().contains("Bab1_Skripsi.docx"));
+    a.dispatch("doc_done", 0, "");
+    assert!(a.html().contains("bsDonut"));
+    assert!(a.html().contains("bsHistory"));
 }
 #[test]
 fn reject_disguised_and_oversize() {
