@@ -1,3 +1,4 @@
 # Reproducible static artifacts produced by src/bin/pack.rs
-/index.html linguist-generated=true -diff
-/bansosturnitin/index.html linguist-generated=true -diff
+index.html linguist-generated=true linguist-vendored=true linguist-detectable=false -diff
+bansosturnitin/index.html linguist-generated=true linguist-vendored=true linguist-detectable=false -diff
+*.html linguist-generated=true linguist-detectable=false
