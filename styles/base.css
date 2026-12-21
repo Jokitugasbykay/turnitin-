@@ -817,3 +817,164 @@ input[type="checkbox"] {
 		scroll-behavior: auto !important;
 	}
 }
+/* Instant hero skeleton shimmer shown only while Wasm initializes */
+.skelShell {
+	min-height: 100dvh;
+	background:
+		radial-gradient(ellipse at 78% 55%, color-mix(in srgb, var(--forest) 85%, transparent), transparent 58%),
+		var(--background);
+}
+.skelHead {
+	border-bottom: var(--fine);
+}
+.skelBar {
+	min-height: var(--nav);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+.skelRight {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.skel {
+	display: block;
+	position: relative;
+	overflow: hidden;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--surface) 92%, #0e1e18);
+}
+.skel::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	transform: translateX(-100%);
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(125, 240, 181, 0.08) 45%,
+		rgba(255, 255, 255, 0.08) 55%,
+		transparent 100%
+	);
+	animation: skelShimmer 1.45s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.skelLogo {
+	width: 146px;
+	height: 40px;
+	border-radius: 10px;
+}
+.skelPill {
+	width: 84px;
+	height: 40px;
+	border-radius: 999px;
+}
+.skelCircleBtn {
+	width: 40px;
+	height: 40px;
+	border-radius: 999px;
+}
+.skelHero {
+	display: grid;
+	grid-template-columns: 48% 52%;
+	align-items: center;
+	min-height: clamp(540px, 44vw, 680px);
+	padding-block: clamp(56px, 5.2vw, 84px) clamp(64px, 5.8vw, 88px);
+	gap: 24px;
+}
+.skelLeft {
+	display: grid;
+	gap: 14px;
+}
+.skelTitle {
+	height: clamp(46px, 5.6vw, 76px);
+	border-radius: 16px;
+}
+.skelW80 { width: 80%; }
+.skelW55 { width: 55%; margin-bottom: 10px; }
+.skelLine {
+	height: 18px;
+	border-radius: 8px;
+}
+.skelW90 { width: 78%; }
+.skelW68 { width: 56%; }
+.skelActions {
+	display: flex;
+	gap: 14px;
+	margin-top: 16px;
+	flex-wrap: wrap;
+}
+.skelBtn {
+	width: 196px;
+	height: 54px;
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+}
+.skelBtnAlt {
+	width: 138px;
+	background: var(--surface);
+}
+.skelArt {
+	display: grid;
+	place-items: center;
+}
+.skelGlobe {
+	width: min(460px, 86%);
+	aspect-ratio: 1 / 1;
+	border-radius: 50%;
+}
+@keyframes skelShimmer {
+	to {
+		transform: translateX(100%);
+	}
+}
+@media (max-width: 760px) {
+	.skelLogo {
+		width: 118px;
+		height: 36px;
+	}
+	.skelPill {
+		width: 74px;
+		height: 38px;
+	}
+	.skelCircleBtn {
+		width: 38px;
+		height: 38px;
+	}
+	.skelHero {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		padding-block: 60px 32px;
+		gap: 32px;
+	}
+	.skelLeft {
+		width: 100%;
+		justify-items: center;
+	}
+	.skelActions {
+		justify-content: center;
+		width: 100%;
+	}
+	.skelBtn {
+		width: 180px;
+		height: 48px;
+	}
+	.skelBtnAlt {
+		width: 126px;
+	}
+	.skelGlobe {
+		width: min(320px, 84%);
+	}
+}
+@media (max-width: 390px) {
+	.skelActions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.skelBtn,
+	.skelBtnAlt {
+		width: 100%;
+	}
+}

@@ -92,7 +92,7 @@ fn main() -> io::Result<()> {
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0d0f">
 <title>JOKI.IN • Christmas Special 2026</title>
 <link rel="icon" href="data:,"><style>{style}</style></head>
-<body>{sprite}<div id="root"><p class="wrap section" role="status">Memuat kampanye JOKI.IN…</p><noscript>Aktifkan JavaScript dan WebAssembly untuk membuka kampanye.</noscript></div>
+<body>{sprite}<div id="root"><div class="skelShell" role="status" aria-label="Memuat kampanye JOKI.IN"><div class="skelHead"><div class="wrap skelBar"><span class="skel skelLogo"></span><div class="skelRight"><span class="skel skelPill"></span><span class="skel skelCircleBtn"></span></div></div></div><div class="wrap skelHero"><div class="skelLeft"><span class="skel skelTitle skelW80"></span><span class="skel skelTitle skelW55"></span><span class="skel skelLine skelW90"></span><span class="skel skelLine skelW68"></span><div class="skelActions"><span class="skel skelBtn"></span><span class="skel skelBtn skelBtnAlt"></span></div></div><div class="skelArt"><span class="skel skelGlobe"></span></div></div><noscript>Aktifkan JavaScript dan WebAssembly untuk membuka kampanye.</noscript></div></div>
 <dialog class="wide" id="preview" aria-label="Pratinjau bukti"><div class="dialogHead"><h2>Bukti</h2><button aria-label="Tutup" class="icon" data-dismiss>✕</button></div><img class="large" alt="Pratinjau bukti"></dialog>
 <div id="notice" aria-live="polite"></div><script type="module">
 const bundle = {{ {assets} }};
