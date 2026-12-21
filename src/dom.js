@@ -312,22 +312,6 @@ document.addEventListener("keydown", (e) => {
 	}
 });
 window.addEventListener("scroll", syncHeader, { passive: true });
-function finishIntro() {
-	const splash = $("#introSplash");
-	if (!splash || splash.dataset.closed) return;
-	splash.dataset.closed = "1";
-	splash.classList.add("is-done");
-	setTimeout(() => splash.remove(), 380);
-}
-const splashEl = $("#introSplash");
-if (splashEl) {
-	const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-	const introTimer = setTimeout(finishIntro, reduced ? 400 : 5000);
-	$("#introSkip")?.addEventListener("click", () => {
-		clearTimeout(introTimer);
-		finishIntro();
-	});
-}
 function navigate() {
 	render("route", 0, location.hash.slice(1, 128));
 }
